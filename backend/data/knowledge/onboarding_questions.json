@@ -1,0 +1,32 @@
+[
+  {
+    "scope": "onboarding_question",
+    "item_key": "q_allergens_core",
+    "title": "Аллергены",
+    "content": "Укажите аллергены, которые для вас критичны: арахис, молоко, яйца, рыба, глютен или другие.",
+    "metadata_json": {
+      "priority": 1,
+      "locale": "ru"
+    }
+  },
+  {
+    "scope": "onboarding_question",
+    "item_key": "q_diet_type",
+    "title": "Тип питания",
+    "content": "Какой тип питания вы соблюдаете: vegan, vegetarian, keto или halal?",
+    "metadata_json": {
+      "priority": 2,
+      "locale": "ru"
+    }
+  },
+  {
+    "scope": "onboarding_question",
+    "item_key": "q_avoid_ingredients",
+    "title": "Нежелательные ингредиенты",
+    "content": "Какие ингредиенты вам нежелательны или запрещены по медицинским причинам?",
+    "metadata_json": {
+      "priority": 3,
+      "locale": "ru"
+    }
+  }
+]

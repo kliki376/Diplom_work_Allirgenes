@@ -1,0 +1,29 @@
+[
+  {
+    "scope": "query_alias",
+    "item_key": "alias_bez_glutena",
+    "title": "Глютен",
+    "content": "без глютена = gluten free = gluten-free",
+    "metadata_json": {
+      "locale": "ru"
+    }
+  },
+  {
+    "scope": "query_alias",
+    "item_key": "alias_bez_laktozy",
+    "title": "Лактоза",
+    "content": "без лактозы = lactose free = dairy free",
+    "metadata_json": {
+      "locale": "ru"
+    }
+  },
+  {
+    "scope": "query_alias",
+    "item_key": "alias_orehi",
+    "title": "Орехи",
+    "content": "без орехов = nut free = no nuts",
+    "metadata_json": {
+      "locale": "ru"
+    }
+  }
+]

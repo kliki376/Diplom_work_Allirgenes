@@ -1,6 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
 from .config import get_settings
+from .database import Base, SessionLocal, engine
+from .routers import (
+    agents_router,
+    knowledge_router,
+    profile_router,
+    recommendations_router,
+    search_router,
+    webhooks_router,
+)
+from . import models  # noqa: F401
 
 settings = get_settings()
 
@@ -15,11 +28,16 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.on_event("startup")
+def on_startup() -> None:
+    Base.metadata.create_all(bind=engine)
 
 
 @app.get("/")
@@ -33,15 +51,20 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    return {
-        "status": "healthy",
-        "database": "connected",
-        "redis": "connected"
-    }
+    db_status = "disconnected"
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+        db_status = "connected"
+    except SQLAlchemyError:
+        db_status = "disconnected"
+
+    return {"status": "healthy" if db_status == "connected" else "degraded", "database": db_status}
 
 
-# TODO: Include routers
-# app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
-# app.include_router(restaurants.router, prefix="/api/restaurants", tags=["Restaurants"])
-# app.include_router(dishes.router, prefix="/api/dishes", tags=["Dishes"])
-# app.include_router(recommendations.router, prefix="/api/recommendations", tags=["Recommendations"])
+app.include_router(profile_router)
+app.include_router(webhooks_router)
+app.include_router(search_router)
+app.include_router(recommendations_router)
+app.include_router(agents_router)
+app.include_router(knowledge_router)
