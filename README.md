@@ -1,253 +1,163 @@
-# 🍽️ Food Delivery Personalization System
+﻿# Food Recommendation System (Diploma MVP)
 
-AI-powered personalized food recommendation system with automatic allergen detection and semantic search.
+Система персонализированного подбора блюд с фокусом на аллергенную безопасность, семантический поиск и AI-объяснения.
 
-## 🎯 Features
+## Описание проекта (из PRD)
 
-- **AI-Powered Allergen Detection**: Automatic extraction of allergens from dish descriptions using OpenAI GPT-4o-mini
-- **Semantic Search**: Natural language search for dishes using vector embeddings
-- **Personalized Recommendations**: Smart recommendations based on user preferences, dietary restrictions, and allergies
-- **Multi-Vendor Platform**: Support for multiple restaurants with approval workflow
-- **n8n Automation**: Visual workflow automation for dish processing and notifications
-- **Safe Filtering**: 100% accurate allergen filtering to ensure user safety
+Платформа помогает пользователю безопасно выбирать блюда с учётом аллергий и диетических предпочтений.  
+Сценарий использования:
+- пользователь регистрируется через `Tilda Members`;
+- заполняет профиль аллергенов и диет в `Tilda Forms`;
+- данные профиля отправляются в `FastAPI` через webhook;
+- пользователь взаимодействует с AI-виджетом `Chainlit`, получает поиск и рекомендации;
+- система показывает объяснение, почему блюдо подходит или не подходит под профиль.
 
-## 🛠️ Tech Stack
+## Цели проекта
 
-### Backend
-- **FastAPI** - High-performance async REST API
-- **PostgreSQL** - Main database with pgvector extension
-- **Redis** - Caching and session management
-- **SQLAlchemy** - ORM with Alembic migrations
-- **OpenAI API** - GPT-4o-mini for parsing, text-embedding-3-small for vectors
+### Бизнес-цели
+- Продемонстрировать рабочий MVP AI-парсинга аллергенов из описаний блюд.
+- Реализовать семантический поиск на `pgvector` + `text-embedding-3-small`.
+- Выдавать персональные рекомендации с объяснениями от LLM.
+- Подготовить архитектуру к дальнейшему масштабированию.
 
-### Frontend
-- **React 18** - UI framework
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Tailwind CSS** - Styling
-- **shadcn/ui** - Component library
+### Пользовательские цели
+- Быстро находить безопасные блюда без ручного анализа каждого состава.
+- Искать блюда на естественном языке с учётом персонального профиля.
+- Получать понятные объяснения по включению/исключению блюда из выдачи.
+- Легко управлять аллергенами и диетическими предпочтениями в профиле.
 
-### DevOps
-- **Docker Compose** - Container orchestration
-- **n8n** - Workflow automation platform
+## Ключевые задачи MVP
 
-## 📋 Prerequisites
+- Профиль пользователя: 14 EU major allergens + диетические предпочтения.
+- AI-парсинг блюд: автоопределение аллергенов из описаний.
+- Векторизация блюд: хранение и поиск через `pgvector`.
+- Семантический поиск: релевантная выдача + жёсткая фильтрация по аллергенам.
+- Персональные рекомендации: ранжирование + LLM-объяснения.
+- Интеграция `Tilda` и `FastAPI` через webhook.
+- Встраивание `Chainlit` в `Tilda` через iframe.
 
-- Docker Desktop with WSL2 (Windows) or Docker Engine (Linux/Mac)
+## Что реализуется на Tilda
+
+Tilda в проекте выступает как клиентский слой (presentation layer), а вся бизнес-логика и данные живут в backend.
+
+- Публичный лендинг: ценностное предложение сервиса, сценарии использования, CTA.
+- Регистрация и вход: через `Tilda Members`.
+- Личный кабинет: форма профиля аллергенов и диетических предпочтений через `Tilda Forms`.
+- Страница AI-помощника: встраивание `Chainlit` через iframe в HTML-блок Tilda.
+- Экран заказа (MVP): кнопка «Заказать» как mock-сценарий с отправкой данных в backend.
+
+## Взаимодействие клиента (user flow)
+
+1. Пользователь заходит на сайт и авторизуется через `Tilda Members`.
+2. После входа открывается всплывающая AI-форма (чат/опросник), где агент задаёт вопросы про аллергены и пищевые предпочтения.
+3. Ответы пользователя отправляются через webhook в `FastAPI` и сохраняются в `PostgreSQL` как профиль пользователя.
+4. На основе сохранённого профиля backend выполняет персональную фильтрацию и семантический подбор.
+5. Пользователь получает только релевантные и безопасные для него рекомендации, с объяснением причин выбора.
+6. При необходимости пользователь уточняет запрос в AI-виджете и получает обновлённую персональную выдачу.
+
+Ключевая логика: профиль формируется из ответов пользователя один раз, после чего система автоматически подстраивает результаты под его ограничения и предпочтения.
+
+## B2B-модель: backend для ресторанов и магазинов
+
+Backend проектируется как единая платформа, которую могут использовать несколько партнёров одновременно (рестораны, дарксторы, продуктовые магазины).
+
+- Мультивендорная модель данных: каждый товар/блюдо связан с конкретным поставщиком (vendor).
+- Единые API-контракты для интеграции каталогов разных партнёров.
+- Единая система AI-обработки: парсинг аллергенов, эмбеддинги, объяснения.
+- Персонализация на стороне пользователя сохраняется независимо от конкретного поставщика.
+- Возможность масштабирования: добавление новых вендоров без изменения клиентского слоя на Tilda.
+
+## Актуальный статус
+
+Проект приведён к целевой архитектуре из PRD:
+- Presentation Layer: `Tilda`
+- AI Widget Layer: `Chainlit` (встраивание через iframe)
+- Backend Layer: `FastAPI`
+- Data Layer: `PostgreSQL + pgvector`
+- AI Layer: `OpenAI (GPT-4o-mini, text-embedding-3-small)`
+
+## Что уже есть
+
+- Базовая структура backend-проекта
+- `docker-compose.yml` для PostgreSQL (pgvector)
+- Базовый FastAPI-приложение (`/`, `/health`, `/docs`)
+- Документы проекта: `PRD.md`, `TODO.md`, `PLAN.md`
+
+## Текущий стек
+
 - Python 3.12+
-- Node.js 18+
-- OpenAI API key
+- FastAPI
+- PostgreSQL (образ `ankane/pgvector`)
+- SQLAlchemy / Alembic (по плану проекта)
+- OpenAI API (по плану проекта)
+- Docker Compose (для БД)
 
-## 🚀 Quick Start
+## Быстрый запуск
 
-### 1. Clone the repository
-
-```bash
-git clone <repository-url>
-cd Diplom_work
-```
-
-### 2. Configure environment variables
+### 1. Подготовка окружения
 
 ```bash
 cp .env.example .env
-# Edit .env and add your OpenAI API key and other credentials
 ```
 
-### 3. Start all services
+Заполните переменные в `.env` (минимум параметры PostgreSQL и OpenAI API key).
+
+### 2. Запуск PostgreSQL
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
-This will start:
-- PostgreSQL with pgvector (port 5432)
-- Redis (port 6379)
-- n8n (port 5678)
-- Backend API (port 8000)
-- Frontend (port 5173)
+Проверка:
+- PostgreSQL: `localhost:5432`
 
-### 4. Access the applications
-
-- **Frontend**: http://localhost:5173
-- **Backend API Docs**: http://localhost:8000/docs
-- **n8n Workflows**: http://localhost:5678 (admin/password from .env)
-
-### 5. Initialize database
+### 3. Запуск backend локально
 
 ```bash
-docker-compose exec backend python scripts/seed_data.py
-```
-
-## 📁 Project Structure
-
-```
-Diplom_work/
-├── backend/                 # FastAPI application
-│   ├── app/
-│   │   ├── models/         # SQLAlchemy models
-│   │   ├── routers/        # API endpoints
-│   │   ├── schemas/        # Pydantic schemas
-│   │   ├── services/       # Business logic
-│   │   ├── config.py       # Configuration
-│   │   ├── database.py     # Database connection
-│   │   └── main.py         # FastAPI app
-│   ├── alembic/            # Database migrations
-│   ├── scripts/            # Utility scripts
-│   ├── tests/              # Unit tests
-│   ├── Dockerfile
-│   └── requirements.txt
-├── frontend/               # React application
-│   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── pages/         # Page components
-│   │   ├── services/      # API client
-│   │   └── App.tsx
-│   ├── Dockerfile
-│   └── package.json
-├── database/              # Database initialization
-│   └── init.sql
-├── n8n/                   # n8n workflows
-│   └── workflows/
-├── docs/                  # Documentation
-├── demo/                  # Demo materials
-├── docker-compose.yml
-├── .env.example
-└── README.md
-```
-
-## 🔧 Development
-
-### Backend Development
-
-```bash
-# Install dependencies
 cd backend
 pip install -r requirements.txt
-
-# Run migrations
-alembic upgrade head
-
-# Run development server
 uvicorn app.main:app --reload
 ```
 
-### Frontend Development
+API будет доступен на `http://localhost:8000`.
 
-```bash
-# Install dependencies
-cd frontend
-npm install
+### 4. Документация API
 
-# Run development server
-npm run dev
+- Swagger: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Структура проекта
+
+```text
+Diplom_work/
+|-- backend/              # FastAPI backend
+|-- database/             # SQL/init scripts
+|-- docs/                 # Архитектура и техдоки
+|-- demo/                 # Демо-материалы
+|-- docker-compose.yml    # Только PostgreSQL (pgvector)
+|-- PRD.md
+|-- TODO.md
+|-- PLAN.md
+`-- README.md
 ```
 
-### Run Tests
+## Что в работе (MVP)
 
-```bash
-# Backend tests
-cd backend
-pytest
+- AI-парсинг аллергенов (14 EU allergens)
+- Генерация и хранение эмбеддингов блюд
+- Семантический поиск с жёсткой фильтрацией по профилю
+- Персональные рекомендации с LLM-объяснениями
+- Интеграция `Tilda Forms/Members` с FastAPI через webhook
+- Встраивание `Chainlit` в Tilda через iframe
 
-# Frontend tests
-cd frontend
-npm test
-```
+## Документация
 
-## 📚 API Documentation
-
-Interactive API documentation is available at:
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
-
-### Key Endpoints
-
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `GET /api/restaurants` - List restaurants
-- `GET /api/dishes` - List dishes with filters
-- `GET /api/dishes/search` - Semantic search
-- `GET /api/recommendations` - Personalized recommendations
-- `GET /api/users/profile` - User profile
-
-## 🤖 n8n Workflows
-
-### Workflow 1: AI Dish Processing
-Automatically processes new dishes:
-1. Webhook trigger when vendor adds dish
-2. OpenAI parses ingredients and allergens
-3. Generate vector embedding
-4. Update database
-5. Notify backend
-
-### Workflow 2: Weekly Recommendations (Optional)
-Sends personalized email recommendations weekly.
-
-## 🧪 Testing
-
-The system includes comprehensive tests for:
-- Allergen filtering (critical - 100% accuracy required)
-- AI parsing functionality
-- Recommendation engine
-- Authentication
-
-## 📊 Database Schema
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed schema.
-
-Key tables:
-- `users` - User accounts
-- `user_profile` - Preferences and allergies
-- `restaurants` - Restaurant partners
-- `dishes` - Menu items with embeddings
-- `allergens` - 14 EU standard allergens
-- `orders` - Order history
-
-## 🎬 Demo Scenarios
-
-See [demo/DEMO_SCENARIOS.md](demo/DEMO_SCENARIOS.md) for full demo guide.
-
-1. **User Registration**: Sign up with allergen selection
-2. **AI Parsing**: Add new dish and watch automatic processing
-3. **Semantic Search**: "light dinner options"
-4. **Recommendations**: View personalized suggestions with explanations
-
-## 🔐 Security
-
-- JWT-based authentication
-- Password hashing with bcrypt
-- CORS protection
-- Environment variable configuration
-- SQL injection prevention via ORM
-
-## 📈 Performance
-
-- API response time: <200ms (without AI)
-- AI parsing time: <3 seconds per dish
-- Semantic search: <100ms
-- Support for 100+ restaurants, 1000+ dishes
-
-## 🤝 Contributing
-
-This is a demo project for a job application.
-
-## 📝 License
-
-This project is for educational and demonstration purposes.
-
-## 👤 Author
-
-Created as part of a technical assessment for IT specialist position.
-
-## 🔗 Additional Resources
-
-- [Detailed Project Plan](PLAN.md)
-- [TODO List](TODO.md)
-- [Architecture Documentation](docs/ARCHITECTURE.md)
-- [n8n Workflows Guide](docs/N8N_WORKFLOWS.md)
+- [PRD](./PRD.md)
+- [TODO](./TODO.md)
+- [PLAN](./PLAN.md)
+- [INSTALL](./INSTALL.md)
 
 ---
 
-**Status**: 🟢 In Active Development  
-**Last Updated**: January 29, 2026
+Статус: In active development  
+Последнее обновление: 2026-03-06

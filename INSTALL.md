@@ -1,296 +1,112 @@
-# 🚀 Инструкция по установке и запуску проекта
+﻿# INSTALL - Инструкция по запуску проекта
 
-## Предварительные требования
+## 1) Требования
 
 - Python 3.12+
-- Node.js 18+
-- Docker Desktop (для PostgreSQL и Redis)
-- OpenAI API ключ
+- Docker Desktop (Windows) или Docker Engine (Linux/macOS)
+- OpenAI API key
 
----
+Примечание: в текущем MVP используются `PostgreSQL + pgvector` и `FastAPI`. Redis, n8n и отдельный frontend не используются.
 
-## 📦 Установка
+## 2) Подготовка окружения
 
-### 1. Клонирование репозитория
+В корне проекта:
 
-```bash
-cd d:\Diplom_work
-```
-
-### 2. Настройка переменных окружения
-
-```bash
-# Создать файл .env из шаблона
+```powershell
 copy .env.example .env
-
-# Отредактировать .env и добавить:
-# - OPENAI_API_KEY
-# - SECRET_KEY (можно сгенерировать: openssl rand -hex 32)
-# - Пароли для БД
-# - URL вашего n8n сервера
 ```
 
----
+Откройте `.env` и заполните минимум:
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_DB`
+- `OPENAI_API_KEY`
+- `SECRET_KEY`
 
-## 🐘 Запуск инфраструктуры (PostgreSQL + Redis)
+Рекомендуется также проверить:
+- `POSTGRES_HOST=localhost`
+- `POSTGRES_PORT=5432`
 
-```bash
-# Запустить PostgreSQL и Redis в Docker
-docker-compose up -d
+## 3) Запуск базы данных
 
-# Проверить статус
-docker-compose ps
+```powershell
+docker compose up -d
 ```
 
-Это запустит:
-- PostgreSQL с pgvector на порту 5432
-- Redis на порту 6379
+Проверка:
 
----
+```powershell
+docker compose ps
+```
 
-## 🐍 Backend Setup (Python/FastAPI)
+Должен быть запущен контейнер PostgreSQL (`food_delivery_postgres`).
 
-### 1. Создать виртуальное окружение
+## 4) Запуск backend
 
-```bash
+```powershell
 cd backend
-
-# Создать venv
 python -m venv venv
-
-# Активировать venv
-.\venv\Scripts\activate  # Windows PowerShell
-# или
-venv\Scripts\activate.bat  # Windows CMD
-```
-
-### 2. Установить зависимости
-
-```bash
+.\venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-### 3. Настроить Alembic и применить миграции
-
-```bash
-# Инициализировать Alembic (если еще не сделано)
-alembic init alembic
-
-# Применить миграции
-alembic upgrade head
-```
-
-### 4. Запустить backend сервер
-
-```bash
-# Из папки backend с активированным venv
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Backend будет доступен на:
-- API: http://localhost:8000
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+## 5) Проверка
 
----
+- API: `http://localhost:8000`
+- Swagger: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+- Health: `http://localhost:8000/health`
 
-## ⚛️ Frontend Setup (React/Vite)
+Пример проверки:
 
-### 1. Установить зависимости
-
-```bash
-cd frontend
-
-# Установить npm пакеты
-npm install
-```
-
-### 2. Запустить dev сервер
-
-```bash
-npm run dev
-```
-
-Frontend будет доступен на:
-- http://localhost:5173
-
----
-
-## ✅ Проверка установки
-
-### 1. Проверить Docker сервисы
-
-```bash
-docker-compose ps
-```
-
-Должны быть запущены:
-- food_delivery_postgres (healthy)
-- food_delivery_redis (healthy)
-
-### 2. Проверить Backend
-
-```bash
-# В браузере или curl
+```powershell
 curl http://localhost:8000/health
 ```
 
-Ответ должен быть:
-```json
-{
-  "status": "healthy",
-  "database": "connected",
-  "redis": "connected"
-}
-```
+## 6) Остановка
 
-### 3. Проверить Frontend
+Остановить backend: `Ctrl + C` в терминале с uvicorn.
 
-Открыть http://localhost:5173 в браузере
-
----
-
-## 📊 Заполнение тестовыми данными
-
-```bash
-cd backend
-
-# Активировать venv если не активен
-.\venv\Scripts\activate
-
-# Запустить seed скрипт
-python scripts/seed_data.py
-```
-
----
-
-## 🧪 Запуск тестов
-
-### Backend тесты
-
-```bash
-cd backend
-.\venv\Scripts\activate
-pytest
-```
-
-### Frontend тесты
-
-```bash
-cd frontend
-npm test
-```
-
----
-
-## 🛑 Остановка сервисов
-
-### Остановить Backend
-`Ctrl+C` в терминале где запущен uvicorn
-
-### Остановить Frontend
-`Ctrl+C` в терминале где запущен npm dev
-
-### Остановить Docker сервисы
-
-```bash
-docker-compose down
-```
-
-Для полной очистки (включая volumes):
-```bash
-docker-compose down -v
-```
-
----
-
-## 🔄 Типичный рабочий процесс
-
-### Запуск для разработки
+Остановить БД:
 
 ```powershell
-# Терминал 1: Docker сервисы
-docker-compose up
-
-# Терминал 2: Backend
-cd backend
-.\venv\Scripts\activate
-uvicorn app.main:app --reload
-
-# Терминал 3: Frontend
-cd frontend
-npm run dev
+docker compose down
 ```
 
-### Работа с миграциями
+Полная очистка с volume:
 
-```bash
-cd backend
-.\venv\Scripts\activate
-
-# Создать новую миграцию
-alembic revision --autogenerate -m "Add new table"
-
-# Применить миграции
-alembic upgrade head
-
-# Откатить миграцию
-alembic downgrade -1
+```powershell
+docker compose down -v
 ```
 
----
+## 7) Типичные проблемы
 
-## 🐛 Troubleshooting
+### Порт 5432 или 8000 занят
 
-### Python не найден
-```bash
-# Убедитесь что Python 3.12+ установлен
-python --version
-
-# Обновите PATH если нужно
-$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
-```
-
-### Порты заняты
-```bash
-# Проверить какой процесс использует порт
-netstat -ano | findstr :8000
+```powershell
 netstat -ano | findstr :5432
-netstat -ano | findstr :6379
-
-# Остановить процесс по PID
-Stop-Process -Id <PID>
+netstat -ano | findstr :8000
 ```
 
-### Docker проблемы
-```bash
-# Пересоздать контейнеры
-docker-compose down -v
-docker-compose up -d --build
+Завершите конфликтующий процесс по PID.
 
-# Проверить логи
-docker-compose logs -f postgres
-docker-compose logs -f redis
+### База не поднимается
+
+```powershell
+docker compose logs -f postgres
 ```
 
-### Database connection refused
-```bash
-# Проверить что PostgreSQL запущен
-docker-compose ps
+Проверьте корректность `POSTGRES_USER/POSTGRES_PASSWORD/POSTGRES_DB` в `.env`.
 
-# Проверить подключение
-docker-compose exec postgres psql -U food_delivery_user -d food_delivery_db
+### Не устанавливаются зависимости Python
+
+Убедитесь, что активирован `backend\venv` и версия Python 3.12+:
+
+```powershell
+python --version
 ```
 
 ---
 
-## 📝 Примечания
-
-- Backend использует auto-reload при изменении файлов
-- Frontend использует HMR (Hot Module Replacement)
-- Изменения в .env требуют перезапуска сервисов
-- Миграции БД нужно применять вручную после изменения моделей
-
----
-
-**Последнее обновление**: 29 января 2026
+Последнее обновление: 2026-03-06
