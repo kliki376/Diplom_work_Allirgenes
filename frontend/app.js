@@ -845,18 +845,18 @@ function boot() {
   setChecked("allergens", ["peanuts", "milk"]);
   setChecked("diets", ["vegetarian"]);
 
-  document.querySelector("#checkHealthBtn").addEventListener("click", checkHealth);
-  document.querySelector("#createUserBtn").addEventListener("click", createUser);
-  document.querySelector("#loadProfileBtn").addEventListener("click", loadProfile);
-  document.querySelector("#saveProfileBtn").addEventListener("click", saveProfile);
-  document.querySelector("#openRegistrationBtn").addEventListener("click", showRegistrationModal);
-  document.querySelector("#showRegisterBtn").addEventListener("click", showRegistrationModal);
-  document.querySelector("#backToLoginBtn").addEventListener("click", showLoginModal);
-  document.querySelector("#searchBtn").addEventListener("click", () => runSearch("search"));
-  document.querySelector("#recommendBtn").addEventListener("click", () => runSearch("recommend"));
-  document.querySelector("#historyBtn").addEventListener("click", refreshHistory);
-  document.querySelector("#demoLoginBtn").addEventListener("click", useDemoProfile);
-  document.querySelector("#closeProductBtn").addEventListener("click", closeProductCard);
+  on("#checkHealthBtn", "click", checkHealth);
+  on("#createUserBtn", "click", createUser);
+  on("#loadProfileBtn", "click", loadProfile);
+  on("#saveProfileBtn", "click", saveProfile);
+  on("#openRegistrationBtn", "click", showRegistrationModal);
+  on("#showRegisterBtn", "click", showRegistrationModal);
+  on("#backToLoginBtn", "click", showLoginModal);
+  on("#searchBtn", "click", () => runSearch("search"));
+  on("#recommendBtn", "click", () => runSearch("recommend"));
+  on("#historyBtn", "click", refreshHistory);
+  on("#demoLoginBtn", "click", useDemoProfile);
+  on("#closeProductBtn", "click", closeProductCard);
   el.loginForm.addEventListener("submit", loginDemoUser);
   el.registrationForm.addEventListener("submit", handleRegistration);
   document.querySelectorAll(".nav-button").forEach((button) => {
@@ -885,3 +885,10 @@ function boot() {
 }
 
 boot();
+
+function on(selector, eventName, handler) {
+  const node = document.querySelector(selector);
+  if (node) {
+    node.addEventListener(eventName, handler);
+  }
+}
