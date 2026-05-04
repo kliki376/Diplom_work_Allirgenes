@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Food Safety Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Profile controls">
+        <div class="brand">
+          <span class="brand-mark">FS</span>
+          <div>
+            <p class="eyebrow">Diploma MVP</p>
+            <h1>Food Safety</h1>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Backend</h2>
+            <span id="healthBadge" class="status neutral">not checked</span>
+          </div>
+          <label class="field">
+            <span>API URL</span>
+            <input id="apiUrl" type="url" value="http://localhost:8000" />
+          </label>
+          <button id="checkHealthBtn" class="button secondary" type="button">Check backend</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Profile</h2>
+            <span id="profileBadge" class="status neutral">empty</span>
+          </div>
+
+          <div class="inline-fields">
+            <label class="field">
+              <span>User ID</span>
+              <input id="userId" type="number" min="1" value="1" />
+            </label>
+            <button id="loadProfileBtn" class="button secondary compact" type="button">Load</button>
+          </div>
+
+          <label class="field">
+            <span>Email</span>
+            <input id="email" type="email" value="demo@example.com" />
+          </label>
+          <label class="field">
+            <span>Full name</span>
+            <input id="fullName" type="text" value="Demo User" />
+          </label>
+
+          <div class="field">
+            <span>Allergens</span>
+            <div id="allergenOptions" class="chip-grid"></div>
+          </div>
+
+          <div class="field">
+            <span>Diet</span>
+            <div id="dietOptions" class="chip-grid compact-grid"></div>
+          </div>
+
+          <label class="field">
+            <span>Notes</span>
+            <textarea id="notes" rows="3" placeholder="Preferences, dislikes, sensitivity notes"></textarea>
+          </label>
+
+          <div class="button-row">
+            <button id="createUserBtn" class="button secondary" type="button">Create user</button>
+            <button id="saveProfileBtn" class="button primary" type="button">Save profile</button>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="toolbar" aria-label="Search controls">
+          <div>
+            <p class="eyebrow">Personalized catalog</p>
+            <h2>Find safe dishes</h2>
+          </div>
+          <div class="searchbar">
+            <input id="query" type="search" value="light soup without peanuts" />
+            <button id="searchBtn" class="button primary" type="button">Search</button>
+            <button id="recommendBtn" class="button secondary" type="button">Recommend</button>
+          </div>
+        </section>
+
+        <section id="noticeArea" class="notice-area" aria-live="polite"></section>
+        <section id="results" class="results" aria-live="polite"></section>
+      </main>
+
+      <aside class="inspector" aria-label="Details">
+        <section class="panel selected-panel">
+          <p class="eyebrow">Selected dish</p>
+          <h2 id="selectedTitle">No dish selected</h2>
+          <p id="selectedMeta" class="muted">Choose a dish card to inspect safety details and create a mock order.</p>
+          <div id="selectedWarnings" class="warning-list"></div>
+          <button id="orderBtn" class="button primary full" type="button" disabled>Create mock order</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>History</h2>
+            <button id="historyBtn" class="icon-button" type="button" aria-label="Refresh history">Refresh</button>
+          </div>
+          <div id="historyList" class="history-list muted">No history loaded.</div>
+        </section>
+
+        <section class="panel">
+          <h2>Event log</h2>
+          <div id="eventLog" class="event-log muted">Ready.</div>
+        </section>
+      </aside>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

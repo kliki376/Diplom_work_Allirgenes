@@ -93,6 +93,7 @@ Backend проектируется как единая платформа, ко�
 - `docker-compose.yml` для PostgreSQL (pgvector)
 - Базовый FastAPI-приложение (`/`, `/health`, `/docs`)
 - Расширенный seed-набор ресторанов и блюд для демо
+- Статический тестовый frontend для проверки профиля, поиска, рекомендаций и mock-заказа
 - Chainlit AI-виджет для Tilda iframe
 - Документы проекта: `PRD.md`, `TODO.md`, `PLAN.md`
 
@@ -139,6 +140,16 @@ API будет доступен на `http://localhost:8000`.
 - Swagger: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
+### 5. Тестовый frontend
+
+Откройте в браузере:
+
+```text
+frontend/index.html
+```
+
+Frontend по умолчанию обращается к `http://localhost:8000`. URL backend можно поменять прямо в интерфейсе.
+
 ## Структура проекта
 
 ```text
@@ -151,6 +162,7 @@ Diplom_work/
 |   |-- Dockerfile
 |   `-- requirements.txt
 |-- chainlit_app/            # AI widget embedded into Tilda through iframe
+|-- frontend/                # static test dashboard for backend demo flows
 |-- database/                # PostgreSQL/pgvector SQL scripts
 |-- docs/                    # Tilda/demo/ER/knowledge docs
 |-- docker-compose.yml       # local PostgreSQL + pgvector
