@@ -1,3 +1,6 @@
+import time
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -7,6 +10,7 @@ from .config import get_settings
 from .database import Base, SessionLocal, engine
 from .routers import (
     agents_router,
+    events_router,
     knowledge_router,
     profile_router,
     recommendations_router,
@@ -14,15 +18,24 @@ from .routers import (
     webhooks_router,
 )
 from . import models  # noqa: F401
+from .services import track_event
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
 
 app = FastAPI(
     title="Food Delivery Personalization API",
     description="AI-powered personalized food recommendation system with allergen filtering",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # CORS middleware
@@ -35,9 +48,33 @@ app.add_middleware(
 )
 
 
-@app.on_event("startup")
-def on_startup() -> None:
-    Base.metadata.create_all(bind=engine)
+@app.middleware("http")
+async def record_api_metrics(request, call_next):
+    started_at = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    finally:
+        path = request.url.path
+        if path.startswith(("/api", "/health")):
+            duration_ms = round((time.perf_counter() - started_at) * 1000, 2)
+            try:
+                with SessionLocal() as db:
+                    track_event(
+                        db,
+                        event_name="api_request_completed",
+                        payload={
+                            "method": request.method,
+                            "path": path,
+                            "status_code": status_code,
+                            "duration_ms": duration_ms,
+                        },
+                    )
+                    db.commit()
+            except Exception:
+                pass
 
 
 @app.get("/")
@@ -67,4 +104,5 @@ app.include_router(webhooks_router)
 app.include_router(search_router)
 app.include_router(recommendations_router)
 app.include_router(agents_router)
+app.include_router(events_router)
 app.include_router(knowledge_router)

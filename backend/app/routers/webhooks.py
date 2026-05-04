@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from typing import Any
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -7,6 +9,7 @@ from ..database import get_db
 from ..models import User, UserProfile
 from ..routers.profile import _get_allergens, _get_dietary_preferences
 from ..schemas import ProfileResponse, ProfileWebhookRequest
+from ..services import track_event
 
 router = APIRouter(prefix="/api/webhooks", tags=["Webhooks"])
 
@@ -19,13 +22,46 @@ def _validate_tilda_secret(x_tilda_secret: str | None) -> None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Tilda webhook secret")
 
 
+def _split_codes(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        raw_items = value
+    else:
+        raw_items = str(value).replace(";", ",").split(",")
+    return sorted({str(item).strip() for item in raw_items if str(item).strip()})
+
+
+async def _read_profile_payload(request: Request) -> ProfileWebhookRequest:
+    content_type = request.headers.get("content-type", "")
+    if "application/json" in content_type:
+        data = await request.json()
+    else:
+        form = await request.form()
+        data = dict(form)
+
+    email = data.get("email") or data.get("Email") or data.get("member_email")
+    if not email:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="email is required")
+
+    return ProfileWebhookRequest(
+        email=str(email),
+        external_id=data.get("external_id") or data.get("tilda_member_id") or data.get("member_id"),
+        full_name=data.get("full_name") or data.get("name") or data.get("Name"),
+        allergen_codes=_split_codes(data.get("allergen_codes") or data.get("allergens")),
+        dietary_preference_codes=_split_codes(data.get("dietary_preference_codes") or data.get("diets")),
+        notes=data.get("notes") or data.get("comment") or data.get("Comment"),
+    )
+
+
 @router.post("/tilda/profile", response_model=ProfileResponse)
-def upsert_profile_from_tilda(
-    payload: ProfileWebhookRequest,
+async def upsert_profile_from_tilda(
+    request: Request,
     x_tilda_secret: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ) -> ProfileResponse:
     _validate_tilda_secret(x_tilda_secret)
+    payload = await _read_profile_payload(request)
 
     user = db.scalar(
         select(User)
@@ -50,6 +86,16 @@ def upsert_profile_from_tilda(
     user.profile.notes = payload.notes
     user.profile.allergens = _get_allergens(db, payload.allergen_codes)
     user.profile.dietary_preferences = _get_dietary_preferences(db, payload.dietary_preference_codes)
+    track_event(
+        db,
+        event_name="profile_saved",
+        user_id=user.id,
+        payload={
+            "source": "tilda_webhook",
+            "allergen_codes": payload.allergen_codes,
+            "dietary_preference_codes": payload.dietary_preference_codes,
+        },
+    )
 
     db.commit()
     db.refresh(user)

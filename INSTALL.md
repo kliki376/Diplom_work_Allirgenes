@@ -6,7 +6,7 @@
 - Docker Desktop (Windows) или Docker Engine (Linux/macOS)
 - OpenAI API key
 
-Примечание: в текущем MVP используются `PostgreSQL + pgvector` и `FastAPI`. Redis, n8n и отдельный frontend не используются.
+Примечание: в текущем MVP используются `PostgreSQL + pgvector`, `FastAPI` и `Chainlit` как AI-виджет для Tilda iframe. Redis, n8n и отдельный frontend не используются.
 
 ## 2) Подготовка окружения
 
@@ -32,6 +32,12 @@ copy .env.example .env
 ```powershell
 docker compose up -d
 ```
+
+Зачем нужен Docker:
+
+- он поднимает локальный `PostgreSQL` уже с расширением `pgvector`;
+- это нужно для настоящего semantic search по embedding-векторам;
+- backend и Chainlit можно запускать без Docker, но база для MVP ожидается PostgreSQL/pgvector, а не SQLite.
 
 Проверка:
 
@@ -64,7 +70,41 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 curl http://localhost:8000/health
 ```
 
-## 6) Остановка
+## 6) Запуск Chainlit-виджета
+
+В отдельном терминале:
+
+```powershell
+cd chainlit_app
+$env:BACKEND_API_URL="http://localhost:8000"
+chainlit run app.py --host 0.0.0.0 --port 8001
+```
+
+Виджет будет доступен на `http://localhost:8001`.
+
+Для быстрого демо можно задать пользователя заранее:
+
+```powershell
+$env:CHAINLIT_DEFAULT_USER_ID="1"
+chainlit run app.py --host 0.0.0.0 --port 8001
+```
+
+## 7) Tilda iframe
+
+На странице Tilda добавьте HTML-блок:
+
+```html
+<iframe
+  src="https://<chainlit-domain>"
+  title="AI Food Assistant"
+  style="width: 100%; height: 760px; border: 0;"
+  allow="clipboard-write"
+></iframe>
+```
+
+Подробная инструкция: `docs/TILDA_INTEGRATION.md`.
+
+## 8) Остановка
 
 Остановить backend: `Ctrl + C` в терминале с uvicorn.
 
@@ -80,7 +120,7 @@ docker compose down
 docker compose down -v
 ```
 
-## 7) Типичные проблемы
+## 9) Типичные проблемы
 
 ### Порт 5432 или 8000 занят
 

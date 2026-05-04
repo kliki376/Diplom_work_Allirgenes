@@ -5,6 +5,7 @@ from .agents import (
     QueryRewriteRequest,
     QueryRewriteResponse,
 )
+from .events import ApiMetricsSummary, ProductEventRequest, ProductEventResponse
 from .knowledge import IngestKnowledgeRequest, IngestKnowledgeResponse, KnowledgeItemIn, KnowledgeItemOut
 from .profile import (
     ProfileResponse,
@@ -13,7 +14,7 @@ from .profile import (
     UserCreate,
     UserOut,
 )
-from .search import DishResult, RecommendationsResponse, SearchResponse
+from .search import DishResult, RecommendationsResponse, SearchHistoryItem, SearchHistoryResponse, SearchResponse
 
 __all__ = [
     "UserCreate",
@@ -25,6 +26,9 @@ __all__ = [
     "ExplainResponse",
     "KnowledgeItemIn",
     "KnowledgeItemOut",
+    "ProductEventRequest",
+    "ProductEventResponse",
+    "ApiMetricsSummary",
     "IngestKnowledgeRequest",
     "IngestKnowledgeResponse",
     "ProfileUpsertRequest",
@@ -32,5 +36,7 @@ __all__ = [
     "ProfileResponse",
     "DishResult",
     "SearchResponse",
+    "SearchHistoryItem",
+    "SearchHistoryResponse",
     "RecommendationsResponse",
 ]

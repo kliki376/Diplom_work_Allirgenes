@@ -1,12 +1,20 @@
 from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from ..database import get_db
-from ..models import Allergen, DietaryPreference, User, UserProfile
-from ..schemas import ProfileResponse, ProfileUpsertRequest, UserCreate, UserOut
+from ..models import Allergen, DietaryPreference, SearchHistory, User, UserProfile
+from ..schemas import (
+    ProfileResponse,
+    ProfileUpsertRequest,
+    SearchHistoryItem,
+    SearchHistoryResponse,
+    UserCreate,
+    UserOut,
+)
+from ..services import track_event
 
 router = APIRouter(prefix="/api/profile", tags=["Profile"])
 
@@ -66,6 +74,30 @@ def create_user(payload: UserCreate, db: Session = Depends(get_db)) -> User:
     return user
 
 
+@router.get("/lookup/by-identity", response_model=ProfileResponse)
+def lookup_profile(
+    email: str | None = Query(default=None),
+    external_id: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> ProfileResponse:
+    if not email and not external_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="email or external_id is required")
+
+    condition = User.external_id == external_id if external_id else User.email == email
+    user = db.scalar(
+        select(User)
+        .options(
+            selectinload(User.profile).selectinload(UserProfile.allergens),
+            selectinload(User.profile).selectinload(UserProfile.dietary_preferences),
+        )
+        .where(condition)
+    )
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    return _build_profile_response(user)
+
+
 @router.get("/{user_id}", response_model=ProfileResponse)
 def get_profile(user_id: int, db: Session = Depends(get_db)) -> ProfileResponse:
     user = db.scalar(
@@ -80,6 +112,36 @@ def get_profile(user_id: int, db: Session = Depends(get_db)) -> ProfileResponse:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
     return _build_profile_response(user)
+
+
+@router.get("/{user_id}/history", response_model=SearchHistoryResponse)
+def get_search_history(
+    user_id: int,
+    limit: int = Query(default=10, ge=1, le=50),
+    db: Session = Depends(get_db),
+) -> SearchHistoryResponse:
+    user_exists = db.scalar(select(User.id).where(User.id == user_id))
+    if not user_exists:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    history = list(
+        db.scalars(
+            select(SearchHistory)
+            .where(SearchHistory.user_id == user_id)
+            .order_by(SearchHistory.created_at.desc())
+            .limit(limit)
+        ).all()
+    )
+    items = [
+        SearchHistoryItem(
+            id=item.id,
+            query_text=item.query_text,
+            result_count=item.result_count,
+            created_at=item.created_at,
+        )
+        for item in history
+    ]
+    return SearchHistoryResponse(user_id=user_id, total=len(items), items=items)
 
 
 @router.put("/{user_id}", response_model=ProfileResponse)
@@ -105,6 +167,15 @@ def upsert_profile(user_id: int, payload: ProfileUpsertRequest, db: Session = De
     profile.allergens = _get_allergens(db, payload.allergen_codes)
     profile.dietary_preferences = _get_dietary_preferences(db, payload.dietary_preference_codes)
     profile.notes = payload.notes
+    track_event(
+        db,
+        event_name="profile_saved",
+        user_id=user.id,
+        payload={
+            "allergen_codes": payload.allergen_codes,
+            "dietary_preference_codes": payload.dietary_preference_codes,
+        },
+    )
 
     db.commit()
     db.refresh(user)

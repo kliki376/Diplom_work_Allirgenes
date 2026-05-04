@@ -134,6 +134,16 @@ class SearchHistory(Base):
     user: Mapped["User"] = relationship(back_populates="search_history")
 
 
+class ProductEvent(Base):
+    __tablename__ = "product_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    event_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    payload_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
 class KnowledgeItem(Base):
     __tablename__ = "knowledge_items"
 

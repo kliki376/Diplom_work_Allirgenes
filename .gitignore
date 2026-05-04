@@ -1,10 +1,15 @@
 # Python
 __pycache__/
 *.py[cod]
+.chainlit/
+chainlit_app/.chainlit/
+chainlit_app/.files/
+.files/
 *$py.class
 *.so
 .Python
 env/
+.venv/
 venv/
 ENV/
 build/

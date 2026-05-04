@@ -21,6 +21,7 @@ class AgentHub:
     def __init__(self) -> None:
         self.settings = get_settings()
 
+    @lru_cache(maxsize=256)
     def _run_text_task(self, system_prompt: str, user_prompt: str) -> str:
         # MVP: agent layer works directly via OpenAI API.
         client = get_openai_client()
@@ -61,8 +62,10 @@ class AgentHub:
 
     def explain_recommendation(self, query: str, dish_name: str, safe: bool, reason: str = "") -> str:
         system_prompt = (
-            "Ты помощник по безопасному питанию. Дай короткое объяснение (1-2 предложения), "
-            "почему блюдо подходит или не подходит."
+            "Ты помощник по подбору еды с учетом аллергенов. Дай короткое объяснение на русском "
+            "(1-2 предложения), почему блюдо включено или исключено. Не обещай абсолютную безопасность: "
+            "пиши, что вывод основан на доступном составе и профиле пользователя. Если данных мало, "
+            "скажи, что состав нужно уточнить у ресторана."
         )
         user_prompt = f"Запрос: {query}\nБлюдо: {dish_name}\nБезопасно: {safe}\nПричина: {reason}"
         return self._run_text_task(system_prompt, user_prompt)

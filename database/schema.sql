@@ -75,6 +75,14 @@ CREATE TABLE IF NOT EXISTS search_history (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS product_events (
+    id SERIAL PRIMARY KEY,
+    event_name VARCHAR(100) NOT NULL,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    payload_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS knowledge_items (
     id SERIAL PRIMARY KEY,
     scope VARCHAR(100) NOT NULL,
@@ -93,6 +101,8 @@ CREATE INDEX IF NOT EXISTS idx_dietary_preferences_code ON dietary_preferences(c
 CREATE INDEX IF NOT EXISTS idx_dishes_name ON dishes(name);
 CREATE INDEX IF NOT EXISTS idx_dishes_restaurant_id ON dishes(restaurant_id);
 CREATE INDEX IF NOT EXISTS idx_search_history_user_created ON search_history(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_product_events_name_created ON product_events(event_name, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_product_events_user_created ON product_events(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_knowledge_scope ON knowledge_items(scope);
 CREATE INDEX IF NOT EXISTS idx_knowledge_scope_key ON knowledge_items(scope, item_key);
 

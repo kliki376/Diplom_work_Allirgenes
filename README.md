@@ -36,6 +36,17 @@
 - Интеграция `Tilda` и `FastAPI` через webhook.
 - Встраивание `Chainlit` в `Tilda` через iframe.
 
+## Tilda-интеграция
+
+Клиентский слой MVP делается на `Tilda`, а не как отдельный frontend-проект. Основной контракт:
+
+- `Tilda Members` отвечает за регистрацию и доступ в личный кабинет.
+- `Tilda Forms` отправляет профиль аллергенов и диет в `FastAPI`.
+- `Chainlit` встраивается на страницу Tilda через HTML-блок `iframe`.
+
+Подробная инструкция: [docs/TILDA_INTEGRATION.md](./docs/TILDA_INTEGRATION.md).
+Код AI-виджета: [chainlit_app](./chainlit_app).
+
 ## Что реализуется на Tilda
 
 Tilda в проекте выступает как клиентский слой (presentation layer), а вся бизнес-логика и данные живут в backend.
@@ -81,6 +92,8 @@ Backend проектируется как единая платформа, ко�
 - Базовая структура backend-проекта
 - `docker-compose.yml` для PostgreSQL (pgvector)
 - Базовый FastAPI-приложение (`/`, `/health`, `/docs`)
+- Расширенный seed-набор ресторанов и блюд для демо
+- Chainlit AI-виджет для Tilda iframe
 - Документы проекта: `PRD.md`, `TODO.md`, `PLAN.md`
 
 ## Текущий стек
@@ -130,16 +143,39 @@ API будет доступен на `http://localhost:8000`.
 
 ```text
 Diplom_work/
-|-- backend/              # FastAPI backend
-|-- database/             # SQL/init scripts
-|-- docs/                 # Архитектура и техдоки
-|-- demo/                 # Демо-материалы
-|-- docker-compose.yml    # Только PostgreSQL (pgvector)
+|-- backend/                 # FastAPI backend
+|   |-- app/                 # application code: models, routers, schemas, services
+|   |-- scripts/             # seed, allergen pipeline, embeddings, knowledge ingest
+|   |-- tests/               # smoke and optional pgvector tests
+|   |-- data/                # local knowledge base JSON
+|   |-- Dockerfile
+|   `-- requirements.txt
+|-- chainlit_app/            # AI widget embedded into Tilda through iframe
+|-- database/                # PostgreSQL/pgvector SQL scripts
+|-- docs/                    # Tilda/demo/ER/knowledge docs
+|-- docker-compose.yml       # local PostgreSQL + pgvector
+|-- .env.example             # environment template
+|-- INSTALL.md               # local runbook
 |-- PRD.md
 |-- TODO.md
 |-- PLAN.md
 `-- README.md
 ```
+
+Главная навигация держится в этом README, чтобы не плодить лишние файлы в каждой папке.
+
+## Зачем Docker
+
+Docker в MVP нужен прежде всего для локального `PostgreSQL + pgvector`.
+
+Почему не просто SQLite:
+
+- `pgvector` нужен для настоящего semantic search по embeddings;
+- PostgreSQL ближе к production-сценарию;
+- на Windows проще поднять готовый контейнер `ankane/pgvector`, чем вручную ставить PostgreSQL и расширение vector;
+- база запускается одинаково на любом компьютере через `docker compose up -d`.
+
+Backend и Chainlit можно запускать локально из Python venv, а Docker держит только инфраструктуру базы.
 
 ## Что в работе (MVP)
 
@@ -156,6 +192,10 @@ Diplom_work/
 - [TODO](./TODO.md)
 - [PLAN](./PLAN.md)
 - [INSTALL](./INSTALL.md)
+- [Tilda Integration](./docs/TILDA_INTEGRATION.md)
+- [Demo Scenario](./docs/DEMO_SCENARIO.md)
+- [ER Diagram](./docs/ER_DIAGRAM.md)
+- [Knowledge Base](./docs/KNOWLEDGE_BASE.md)
 
 ---
 

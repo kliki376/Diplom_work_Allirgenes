@@ -1,18 +1,18 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class UserCreate(BaseModel):
-    email: EmailStr
+    email: str
     full_name: Optional[str] = None
     external_id: Optional[str] = None
 
 
 class UserOut(BaseModel):
     id: int
-    email: EmailStr
+    email: str
     full_name: Optional[str]
     external_id: Optional[str]
 
@@ -26,7 +26,7 @@ class ProfileUpsertRequest(BaseModel):
 
 
 class ProfileWebhookRequest(BaseModel):
-    email: EmailStr
+    email: str
     external_id: Optional[str] = None
     full_name: Optional[str] = None
     allergen_codes: List[str] = Field(default_factory=list)
@@ -36,7 +36,7 @@ class ProfileWebhookRequest(BaseModel):
 
 class ProfileResponse(BaseModel):
     user_id: int
-    email: EmailStr
+    email: str
     full_name: Optional[str] = None
     external_id: Optional[str] = None
     allergen_codes: List[str] = Field(default_factory=list)
