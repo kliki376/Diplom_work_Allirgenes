@@ -189,7 +189,7 @@
 - `backend/scripts/seed_data.py`
 
 ### 12) Автотесты
-Статус: `IN PROGRESS`
+Статус: `DONE`
 Приоритет: Критический
 
 - [x] Unit-тесты для парсинга аллергенов
@@ -199,10 +199,12 @@
 - [x] Базовые контрактные API-тесты webhook-интеграции
 - [x] Smoke-тест endpoint рекомендаций
 - [x] Pgvector/PostgreSQL integration test scaffold (optional env-gated)
+- [x] Корневой запуск `pytest` настроен через `pytest.ini`
 
 Артефакты:
 - `backend/tests/test_api_smoke.py`
 - `backend/tests/test_pgvector_integration.py`
+- `pytest.ini`
 
 ### 13) Инструментирование продуктовых метрик
 Статус: `IN PROGRESS`
@@ -223,6 +225,7 @@
 
 Артефакты:
 - `README.md`
+- `docs/ER_DIAGRAM.md`
 - `docs/DEMO_SCENARIO.md`
 - `docs/TILDA_INTEGRATION.md`
 

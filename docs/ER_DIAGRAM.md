@@ -1,23 +1,61 @@
-# ER Diagram (Text Form)
+# ER Diagram
 
-## Core Entities
+## Domain Model
 
-- `users` 1-1 `user_profiles`
-- `user_profiles` M-N `allergens` через `profile_allergens`
-- `user_profiles` M-N `dietary_preferences` через `profile_dietary_preferences`
-- `restaurants` 1-N `dishes`
-- `dishes` M-N `allergens` через `dish_allergens`
-- `users` 1-N `search_history`
+```mermaid
+erDiagram
+    users ||--|| user_profiles : has
+    users ||--o{ search_history : makes
+    users ||--o{ product_events : emits
+
+    user_profiles ||--o{ profile_allergens : includes
+    allergens ||--o{ profile_allergens : selected_by
+
+    user_profiles ||--o{ profile_dietary_preferences : includes
+    dietary_preferences ||--o{ profile_dietary_preferences : selected_by
+
+    restaurants ||--o{ dishes : offers
+    dishes ||--o{ dish_allergens : contains
+    allergens ||--o{ dish_allergens : marks
+```
 
 ## Tables
 
-- `users(id, email, external_id, full_name, created_at, updated_at)`
-- `user_profiles(id, user_id, notes, created_at, updated_at)`
-- `allergens(id, code, name)`
-- `dietary_preferences(id, code, name)`
-- `profile_allergens(profile_id, allergen_id)`
-- `profile_dietary_preferences(profile_id, dietary_preference_id)`
-- `restaurants(id, name, vendor_type, is_active, created_at)`
-- `dishes(id, restaurant_id, name, description, is_active, embedding, allergen_confidence, created_at, updated_at)`
-- `dish_allergens(dish_id, allergen_id)`
-- `search_history(id, user_id, query_text, result_count, created_at)`
+| Table | Purpose |
+| --- | --- |
+| `users` | User identity from local API, Tilda, or another external source. |
+| `user_profiles` | Allergy, diet, and free-text preference profile for one user. |
+| `allergens` | Controlled allergen dictionary, including EU allergen codes. |
+| `dietary_preferences` | Controlled diet dictionary, for example vegetarian, vegan, keto, halal. |
+| `profile_allergens` | Many-to-many link between profiles and excluded allergens. |
+| `profile_dietary_preferences` | Many-to-many link between profiles and dietary preferences. |
+| `restaurants` | Food vendors and restaurants available in the catalog. |
+| `dishes` | Menu items, descriptions, active flag, allergen confidence, and pgvector embedding. |
+| `dish_allergens` | Many-to-many link between dishes and detected allergens. |
+| `search_history` | User queries and result counts for personalization and diagnostics. |
+| `product_events` | Lightweight event log for demo interactions, Tilda webhooks, and mock orders. |
+| `knowledge_items` | Small internal knowledge base for explanations, policies, and demo content. |
+
+## Key Relationships
+
+- `users.id` -> `user_profiles.user_id` is one-to-one with cascade delete.
+- `users.id` -> `search_history.user_id` is one-to-many with cascade delete.
+- `users.id` -> `product_events.user_id` is optional and uses `ON DELETE SET NULL`.
+- `restaurants.id` -> `dishes.restaurant_id` is one-to-many with cascade delete.
+- `profile_allergens`, `profile_dietary_preferences`, and `dish_allergens` are join tables with composite primary keys.
+
+## Search And Safety Fields
+
+- `dishes.embedding vector(1536)` stores `text-embedding-3-small` vectors for semantic retrieval.
+- `dishes.allergen_confidence` stores parser confidence for allergen extraction.
+- `dishes.is_active` and `restaurants.is_active` keep inactive catalog records out of normal search flows.
+- `search_history.result_count` helps track empty or low-quality search responses.
+
+## Indexes
+
+- User lookup: `idx_users_email`, `idx_users_external_id`.
+- Dictionary lookup: `idx_allergens_code`, `idx_dietary_preferences_code`.
+- Dish lookup: `idx_dishes_name`, `idx_dishes_restaurant_id`.
+- History and events: `idx_search_history_user_created`, `idx_product_events_name_created`, `idx_product_events_user_created`.
+- Knowledge base: `idx_knowledge_scope`, `idx_knowledge_scope_key`.
+- Production vector search can enable `idx_dishes_embedding_ivfflat` after catalog data is loaded.
