@@ -150,6 +150,15 @@ const I18N = {
 };
 
 Object.assign(I18N.en, {
+  brandTitle: "SafeBite",
+  backendTitle: "Connection",
+  heroEyebrow: "Eat with confidence",
+  heroTitle: "Your menu, filtered for your allergies",
+  heroSubtitle:
+    "Build a safety profile once, then search dishes with allergen filtering, explanations, and quick ordering.",
+  heroMetricAllergens: "EU allergens",
+  heroMetricExplain: "clear explanations",
+  heroMetricPayments: "real payments in MVP",
   registrationEyebrow: "Personal safety profile",
   registrationTitle: "Create your account",
   registrationSubtitle: "Tell us who you are and which allergens must be excluded before you search the menu.",
@@ -171,6 +180,15 @@ Object.assign(I18N.en, {
 });
 
 Object.assign(I18N.ru, {
+  brandTitle: "SafeBite",
+  backendTitle: "Подключение",
+  heroEyebrow: "Ешьте спокойнее",
+  heroTitle: "Меню, отфильтрованное под ваши аллергии",
+  heroSubtitle:
+    "Заполните профиль безопасности один раз, а затем ищите блюда с фильтрацией аллергенов, объяснениями и быстрым заказом.",
+  heroMetricAllergens: "аллергенов ЕС",
+  heroMetricExplain: "понятные объяснения",
+  heroMetricPayments: "реальных платежей в MVP",
   registrationEyebrow: "Персональный профиль безопасности",
   registrationTitle: "Создайте аккаунт",
   registrationSubtitle: "Расскажите, кто вы, и какие аллергены нужно исключить до поиска блюд.",

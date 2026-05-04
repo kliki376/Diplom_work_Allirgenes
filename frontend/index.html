@@ -62,7 +62,7 @@
           <span class="brand-mark">FS</span>
           <div>
             <p class="eyebrow" data-i18n="brandEyebrow">Diploma MVP</p>
-            <h1 data-i18n="brandTitle">Food Safety</h1>
+            <h1 data-i18n="brandTitle">SafeBite</h1>
           </div>
         </div>
 
@@ -74,9 +74,9 @@
           </div>
         </section>
 
-        <section class="panel">
+        <section class="panel dev-panel">
           <div class="panel-heading">
-            <h2 data-i18n="backendTitle">Backend</h2>
+            <h2 data-i18n="backendTitle">Connection</h2>
             <span id="healthBadge" class="status neutral" data-status-key="notChecked">not checked</span>
           </div>
           <label class="field">
@@ -92,7 +92,7 @@
             <span id="profileBadge" class="status neutral" data-status-key="empty">empty</span>
           </div>
 
-          <div class="inline-fields">
+          <div class="inline-fields technical-control">
             <label class="field">
               <span data-i18n="userId">User ID</span>
               <input id="userId" type="number" min="1" value="1" />
@@ -127,13 +127,37 @@
           </label>
 
           <div class="button-row">
-            <button id="createUserBtn" class="button secondary" type="button" data-i18n="createUser">Create user</button>
+            <button id="createUserBtn" class="button secondary technical-control" type="button" data-i18n="createUser">Create user</button>
             <button id="saveProfileBtn" class="button primary" type="button" data-i18n="saveProfile">Save profile</button>
           </div>
         </section>
       </aside>
 
       <main class="main">
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="heroEyebrow">Eat with confidence</p>
+            <h2 data-i18n="heroTitle">Your menu, filtered for your allergies</h2>
+            <p data-i18n="heroSubtitle">
+              Build a safety profile once, then search dishes with allergen filtering, explanations, and quick ordering.
+            </p>
+          </div>
+          <div class="hero-metrics" aria-label="Safety highlights">
+            <div>
+              <strong>14</strong>
+              <span data-i18n="heroMetricAllergens">EU allergens</span>
+            </div>
+            <div>
+              <strong>AI</strong>
+              <span data-i18n="heroMetricExplain">clear explanations</span>
+            </div>
+            <div>
+              <strong>0</strong>
+              <span data-i18n="heroMetricPayments">real payments in MVP</span>
+            </div>
+          </div>
+        </section>
+
         <section class="toolbar" aria-label="Search controls">
           <div>
             <p class="eyebrow" data-i18n="catalogEyebrow">Personalized catalog</p>
