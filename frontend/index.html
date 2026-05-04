@@ -12,35 +12,43 @@
         <div class="brand">
           <span class="brand-mark">FS</span>
           <div>
-            <p class="eyebrow">Diploma MVP</p>
-            <h1>Food Safety</h1>
+            <p class="eyebrow" data-i18n="brandEyebrow">Diploma MVP</p>
+            <h1 data-i18n="brandTitle">Food Safety</h1>
           </div>
         </div>
 
-        <section class="panel">
-          <div class="panel-heading">
-            <h2>Backend</h2>
-            <span id="healthBadge" class="status neutral">not checked</span>
+        <section class="language-switcher" aria-label="Language">
+          <span data-i18n="languageLabel">Language</span>
+          <div class="segmented" role="group" aria-label="Language selector">
+            <button id="langEnBtn" class="segment active" type="button" data-lang="en">EN</button>
+            <button id="langRuBtn" class="segment" type="button" data-lang="ru">RU</button>
           </div>
-          <label class="field">
-            <span>API URL</span>
-            <input id="apiUrl" type="url" value="http://localhost:8000" />
-          </label>
-          <button id="checkHealthBtn" class="button secondary" type="button">Check backend</button>
         </section>
 
         <section class="panel">
           <div class="panel-heading">
-            <h2>Profile</h2>
-            <span id="profileBadge" class="status neutral">empty</span>
+            <h2 data-i18n="backendTitle">Backend</h2>
+            <span id="healthBadge" class="status neutral" data-status-key="notChecked">not checked</span>
+          </div>
+          <label class="field">
+            <span data-i18n="apiUrl">API URL</span>
+            <input id="apiUrl" type="url" value="http://localhost:8000" />
+          </label>
+          <button id="checkHealthBtn" class="button secondary" type="button" data-i18n="checkBackend">Check backend</button>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2 data-i18n="profileTitle">Profile</h2>
+            <span id="profileBadge" class="status neutral" data-status-key="empty">empty</span>
           </div>
 
           <div class="inline-fields">
             <label class="field">
-              <span>User ID</span>
+              <span data-i18n="userId">User ID</span>
               <input id="userId" type="number" min="1" value="1" />
             </label>
-            <button id="loadProfileBtn" class="button secondary compact" type="button">Load</button>
+            <button id="loadProfileBtn" class="button secondary compact" type="button" data-i18n="load">Load</button>
           </div>
 
           <label class="field">
@@ -48,28 +56,28 @@
             <input id="email" type="email" value="demo@example.com" />
           </label>
           <label class="field">
-            <span>Full name</span>
+            <span data-i18n="fullName">Full name</span>
             <input id="fullName" type="text" value="Demo User" />
           </label>
 
           <div class="field">
-            <span>Allergens</span>
+            <span data-i18n="allergens">Allergens</span>
             <div id="allergenOptions" class="chip-grid"></div>
           </div>
 
           <div class="field">
-            <span>Diet</span>
+            <span data-i18n="diet">Diet</span>
             <div id="dietOptions" class="chip-grid compact-grid"></div>
           </div>
 
           <label class="field">
-            <span>Notes</span>
-            <textarea id="notes" rows="3" placeholder="Preferences, dislikes, sensitivity notes"></textarea>
+            <span data-i18n="notes">Notes</span>
+            <textarea id="notes" rows="3" placeholder="Preferences, dislikes, sensitivity notes" data-i18n-placeholder="notesPlaceholder"></textarea>
           </label>
 
           <div class="button-row">
-            <button id="createUserBtn" class="button secondary" type="button">Create user</button>
-            <button id="saveProfileBtn" class="button primary" type="button">Save profile</button>
+            <button id="createUserBtn" class="button secondary" type="button" data-i18n="createUser">Create user</button>
+            <button id="saveProfileBtn" class="button primary" type="button" data-i18n="saveProfile">Save profile</button>
           </div>
         </section>
       </aside>
@@ -77,13 +85,13 @@
       <main class="main">
         <section class="toolbar" aria-label="Search controls">
           <div>
-            <p class="eyebrow">Personalized catalog</p>
-            <h2>Find safe dishes</h2>
+            <p class="eyebrow" data-i18n="catalogEyebrow">Personalized catalog</p>
+            <h2 data-i18n="searchTitle">Find safe dishes</h2>
           </div>
           <div class="searchbar">
             <input id="query" type="search" value="light soup without peanuts" />
-            <button id="searchBtn" class="button primary" type="button">Search</button>
-            <button id="recommendBtn" class="button secondary" type="button">Recommend</button>
+            <button id="searchBtn" class="button primary" type="button" data-i18n="search">Search</button>
+            <button id="recommendBtn" class="button secondary" type="button" data-i18n="recommend">Recommend</button>
           </div>
         </section>
 
@@ -93,24 +101,24 @@
 
       <aside class="inspector" aria-label="Details">
         <section class="panel selected-panel">
-          <p class="eyebrow">Selected dish</p>
-          <h2 id="selectedTitle">No dish selected</h2>
-          <p id="selectedMeta" class="muted">Choose a dish card to inspect safety details and create a mock order.</p>
+          <p class="eyebrow" data-i18n="selectedEyebrow">Selected dish</p>
+          <h2 id="selectedTitle" data-i18n="noDishSelected">No dish selected</h2>
+          <p id="selectedMeta" class="muted" data-i18n="selectedHint">Choose a dish card to inspect safety details and create a mock order.</p>
           <div id="selectedWarnings" class="warning-list"></div>
-          <button id="orderBtn" class="button primary full" type="button" disabled>Create mock order</button>
+          <button id="orderBtn" class="button primary full" type="button" disabled data-i18n="createOrder">Create mock order</button>
         </section>
 
         <section class="panel">
           <div class="panel-heading">
-            <h2>History</h2>
-            <button id="historyBtn" class="icon-button" type="button" aria-label="Refresh history">Refresh</button>
+            <h2 data-i18n="history">History</h2>
+            <button id="historyBtn" class="icon-button" type="button" aria-label="Refresh history" data-i18n="refresh">Refresh</button>
           </div>
-          <div id="historyList" class="history-list muted">No history loaded.</div>
+          <div id="historyList" class="history-list muted" data-i18n="noHistoryLoaded">No history loaded.</div>
         </section>
 
         <section class="panel">
-          <h2>Event log</h2>
-          <div id="eventLog" class="event-log muted">Ready.</div>
+          <h2 data-i18n="eventLog">Event log</h2>
+          <div id="eventLog" class="event-log muted" data-i18n="ready">Ready.</div>
         </section>
       </aside>
     </div>

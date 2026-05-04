@@ -1,29 +1,159 @@
 const ALLERGENS = [
-  ["celery", "Celery"],
-  ["cereals_gluten", "Gluten"],
-  ["crustaceans", "Crustaceans"],
-  ["eggs", "Eggs"],
-  ["fish", "Fish"],
-  ["lupin", "Lupin"],
-  ["milk", "Milk"],
-  ["molluscs", "Molluscs"],
-  ["mustard", "Mustard"],
-  ["peanuts", "Peanuts"],
-  ["sesame", "Sesame"],
-  ["soybeans", "Soy"],
-  ["sulphites", "Sulphites"],
-  ["tree_nuts", "Tree nuts"],
+  ["celery", { en: "Celery", ru: "Сельдерей" }],
+  ["cereals_gluten", { en: "Gluten", ru: "Глютен" }],
+  ["crustaceans", { en: "Crustaceans", ru: "Ракообразные" }],
+  ["eggs", { en: "Eggs", ru: "Яйца" }],
+  ["fish", { en: "Fish", ru: "Рыба" }],
+  ["lupin", { en: "Lupin", ru: "Люпин" }],
+  ["milk", { en: "Milk", ru: "Молоко" }],
+  ["molluscs", { en: "Molluscs", ru: "Моллюски" }],
+  ["mustard", { en: "Mustard", ru: "Горчица" }],
+  ["peanuts", { en: "Peanuts", ru: "Арахис" }],
+  ["sesame", { en: "Sesame", ru: "Кунжут" }],
+  ["soybeans", { en: "Soy", ru: "Соя" }],
+  ["sulphites", { en: "Sulphites", ru: "Сульфиты" }],
+  ["tree_nuts", { en: "Tree nuts", ru: "Орехи" }],
 ];
 
 const DIETS = [
-  ["vegan", "Vegan"],
-  ["vegetarian", "Vegetarian"],
-  ["keto", "Keto"],
-  ["halal", "Halal"],
+  ["vegan", { en: "Vegan", ru: "Веган" }],
+  ["vegetarian", { en: "Vegetarian", ru: "Вегетарианец" }],
+  ["keto", { en: "Keto", ru: "Кето" }],
+  ["halal", { en: "Halal", ru: "Халяль" }],
 ];
 
+const I18N = {
+  en: {
+    brandEyebrow: "Diploma MVP",
+    brandTitle: "Food Safety",
+    languageLabel: "Language",
+    backendTitle: "Backend",
+    apiUrl: "API URL",
+    checkBackend: "Check backend",
+    profileTitle: "Profile",
+    userId: "User ID",
+    load: "Load",
+    fullName: "Full name",
+    allergens: "Allergens",
+    diet: "Diet",
+    notes: "Notes",
+    notesPlaceholder: "Preferences, dislikes, sensitivity notes",
+    createUser: "Create user",
+    saveProfile: "Save profile",
+    catalogEyebrow: "Personalized catalog",
+    searchTitle: "Find safe dishes",
+    search: "Search",
+    recommend: "Recommend",
+    selectedEyebrow: "Selected dish",
+    noDishSelected: "No dish selected",
+    selectedHint: "Choose a dish card to inspect safety details and create a mock order.",
+    createOrder: "Create mock order",
+    history: "History",
+    refresh: "Refresh",
+    noHistoryLoaded: "No history loaded.",
+    eventLog: "Event log",
+    ready: "Ready.",
+    notChecked: "not checked",
+    empty: "empty",
+    healthy: "healthy",
+    degraded: "degraded",
+    offline: "offline",
+    created: "created",
+    loaded: "loaded",
+    noSafeMatches: "No safe matches yet. Try a broader query or adjust profile filters.",
+    ingredientUnavailable: "Ingredient list is unavailable.",
+    noMarkedAllergens: "no marked allergens",
+    explanationUnavailable: "Explanation is unavailable.",
+    safetyNotes: "Safety notes",
+    backendStatus: (status, db) => `Backend ${status}, database ${db}`,
+    healthFailed: (message) => `Health check failed: ${message}`,
+    createdUser: (id) => `Created user #${id}`,
+    createUserFailed: (message) => `Create user failed: ${message}`,
+    loadedProfile: (id) => `Loaded profile #${id}`,
+    loadProfileFailed: (message) => `Load profile failed: ${message}`,
+    savedProfile: (id) => `Saved profile #${id}`,
+    saveProfileFailed: (message) => `Save profile failed: ${message}`,
+    returnedItems: (mode, total) => `${mode === "recommend" ? "Recommendations" : "Search"} returned ${total} items`,
+    modeFailed: (mode, message) => `${mode} failed: ${message}`,
+    itemsReturned: (total) => `${total} items returned. Choose a card to inspect it.`,
+    historyEmpty: "Search history is empty.",
+    historyItem: (query, count) => `${query} - ${count} results`,
+    historyFailed: (message) => `History failed: ${message}`,
+    mockOrderCreated: (id, dish) => `Mock order #${id} created for ${dish}`,
+    mockOrderFailed: (message) => `Mock order failed: ${message}`,
+    orderComment: "Created from static frontend demo",
+    defaultQuery: "light soup without peanuts",
+    defaultNotes: "Demo profile: avoid peanuts and milk.",
+  },
+  ru: {
+    brandEyebrow: "Дипломный MVP",
+    brandTitle: "Безопасная еда",
+    languageLabel: "Язык",
+    backendTitle: "Backend",
+    apiUrl: "API URL",
+    checkBackend: "Проверить backend",
+    profileTitle: "Профиль",
+    userId: "ID пользователя",
+    load: "Загрузить",
+    fullName: "Имя",
+    allergens: "Аллергены",
+    diet: "Питание",
+    notes: "Заметки",
+    notesPlaceholder: "Предпочтения, нелюбимые продукты, чувствительность",
+    createUser: "Создать",
+    saveProfile: "Сохранить",
+    catalogEyebrow: "Персональный каталог",
+    searchTitle: "Найти безопасные блюда",
+    search: "Поиск",
+    recommend: "Рекомендовать",
+    selectedEyebrow: "Выбранное блюдо",
+    noDishSelected: "Блюдо не выбрано",
+    selectedHint: "Выберите карточку блюда, чтобы посмотреть безопасность и создать mock-заказ.",
+    createOrder: "Создать mock-заказ",
+    history: "История",
+    refresh: "Обновить",
+    noHistoryLoaded: "История не загружена.",
+    eventLog: "Журнал событий",
+    ready: "Готово.",
+    notChecked: "не проверено",
+    empty: "пусто",
+    healthy: "здоров",
+    degraded: "частично",
+    offline: "offline",
+    created: "создан",
+    loaded: "загружен",
+    noSafeMatches: "Безопасные совпадения не найдены. Расширьте запрос или измените фильтры профиля.",
+    ingredientUnavailable: "Состав недоступен.",
+    noMarkedAllergens: "нет отмеченных аллергенов",
+    explanationUnavailable: "Объяснение недоступно.",
+    safetyNotes: "Предупреждения",
+    backendStatus: (status, db) => `Backend: ${status}, база данных: ${db}`,
+    healthFailed: (message) => `Проверка backend не удалась: ${message}`,
+    createdUser: (id) => `Создан пользователь #${id}`,
+    createUserFailed: (message) => `Не удалось создать пользователя: ${message}`,
+    loadedProfile: (id) => `Загружен профиль #${id}`,
+    loadProfileFailed: (message) => `Не удалось загрузить профиль: ${message}`,
+    savedProfile: (id) => `Сохранен профиль #${id}`,
+    saveProfileFailed: (message) => `Не удалось сохранить профиль: ${message}`,
+    returnedItems: (mode, total) => `${mode === "recommend" ? "Рекомендации" : "Поиск"}: ${total} блюд`,
+    modeFailed: (mode, message) => `${mode === "recommend" ? "Рекомендации" : "Поиск"} не выполнен: ${message}`,
+    itemsReturned: (total) => `Найдено блюд: ${total}. Выберите карточку для деталей.`,
+    historyEmpty: "История поиска пуста.",
+    historyItem: (query, count) => `${query} - результатов: ${count}`,
+    historyFailed: (message) => `Не удалось загрузить историю: ${message}`,
+    mockOrderCreated: (id, dish) => `Mock-заказ #${id} создан для ${dish}`,
+    mockOrderFailed: (message) => `Не удалось создать mock-заказ: ${message}`,
+    orderComment: "Создано из статического frontend demo",
+    defaultQuery: "легкий суп без арахиса",
+    defaultNotes: "Демо-профиль: избегать арахиса и молока.",
+  },
+};
+
 const state = {
+  language: localStorage.getItem("frontendLanguage") || "en",
   selectedDish: null,
+  selectedCard: null,
+  lastPayload: null,
   lastProfile: null,
 };
 
@@ -48,6 +178,11 @@ const el = {
   eventLog: document.querySelector("#eventLog"),
 };
 
+function t(key, ...args) {
+  const value = I18N[state.language][key] ?? I18N.en[key] ?? key;
+  return typeof value === "function" ? value(...args) : value;
+}
+
 function apiBase() {
   return el.apiUrl.value.trim().replace(/\/$/, "");
 }
@@ -57,14 +192,19 @@ function logEvent(message, type = "info") {
   item.className = "log-item";
   item.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
   el.eventLog.classList.remove("muted");
+  if (el.eventLog.dataset.i18n) {
+    el.eventLog.textContent = "";
+    delete el.eventLog.dataset.i18n;
+  }
   el.eventLog.prepend(item);
   if (type === "error") {
     item.style.borderColor = "rgba(165, 61, 61, 0.35)";
   }
 }
 
-function setStatus(node, text, kind) {
-  node.textContent = text;
+function setStatus(node, key, kind) {
+  node.dataset.statusKey = key;
+  node.textContent = t(key);
   node.className = `status ${kind}`;
 }
 
@@ -87,13 +227,15 @@ async function request(path, options = {}) {
 }
 
 function renderChips(container, items, name) {
+  const checked = getChecked(name);
   container.innerHTML = "";
-  items.forEach(([code, label]) => {
+  items.forEach(([code, labels]) => {
     const chip = document.createElement("label");
     chip.className = "chip";
-    chip.innerHTML = `<input type="checkbox" name="${name}" value="${code}" />${label}`;
+    chip.innerHTML = `<input type="checkbox" name="${name}" value="${code}" />${labels[state.language]}`;
     container.appendChild(chip);
   });
+  setChecked(name, checked);
 }
 
 function getChecked(name) {
@@ -118,18 +260,19 @@ function renderNotices(payload) {
 
   const box = document.createElement("div");
   box.className = "notice";
-  const warningLine = warnings.length ? `<strong>${warnings.join(", ")}</strong>` : "";
-  const suggestionLines = suggestions.map((item) => `<div>${item}</div>`).join("");
+  const warningLine = warnings.length ? `<strong>${t("safetyNotes")}: ${warnings.join(", ")}</strong>` : "";
+  const suggestionLines = suggestions.map((item) => `<div>${escapeHtml(item)}</div>`).join("");
   box.innerHTML = [warningLine, suggestionLines].filter(Boolean).join("<br />");
   el.noticeArea.appendChild(box);
 }
 
 function renderResults(payload) {
+  state.lastPayload = payload;
   renderNotices(payload);
   el.results.innerHTML = "";
 
   if (!payload.items || payload.items.length === 0) {
-    el.results.innerHTML = `<div class="empty">No safe matches yet. Try a broader query or adjust profile filters.</div>`;
+    el.results.innerHTML = `<div class="empty">${t("noSafeMatches")}</div>`;
     return;
   }
 
@@ -143,12 +286,12 @@ function renderResults(payload) {
         <span class="score">${Math.round((dish.relevance_score || 0) * 100)}%</span>
       </div>
       <p class="muted">${escapeHtml(dish.restaurant_name)}</p>
-      <p class="description">${escapeHtml(dish.description || "Ingredient list is unavailable.")}</p>
+      <p class="description">${escapeHtml(dish.description || t("ingredientUnavailable"))}</p>
       <div class="tag-row">
-        ${renderTags(dish.allergen_codes, "danger", "no marked allergens")}
+        ${renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"))}
         ${renderTags(dish.safety_warnings, "warning")}
       </div>
-      <p class="explanation">${escapeHtml(dish.explanation_hint || "Explanation is unavailable.")}</p>
+      <p class="explanation">${escapeHtml(dish.explanation_hint || t("explanationUnavailable"))}</p>
     `;
     card.addEventListener("click", () => selectDish(dish, card));
     card.addEventListener("keydown", (event) => {
@@ -157,6 +300,10 @@ function renderResults(payload) {
       }
     });
     el.results.appendChild(card);
+
+    if (state.selectedDish && state.selectedDish.dish_id === dish.dish_id) {
+      selectDish(dish, card);
+    }
   });
 }
 
@@ -167,11 +314,12 @@ function renderTags(values, kind, emptyLabel = "") {
 
 function selectDish(dish, card) {
   state.selectedDish = dish;
+  state.selectedCard = card;
   document.querySelectorAll(".dish-card").forEach((item) => item.classList.remove("selected"));
   card.classList.add("selected");
   el.selectedTitle.textContent = dish.dish_name;
-  el.selectedMeta.textContent = `${dish.restaurant_name} - ${dish.description || "Ingredient list is unavailable."}`;
-  el.selectedWarnings.innerHTML = renderTags(dish.allergen_codes, "danger", "no marked allergens");
+  el.selectedMeta.textContent = `${dish.restaurant_name} - ${dish.description || t("ingredientUnavailable")}`;
+  el.selectedWarnings.innerHTML = renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"));
   if (dish.safety_warnings && dish.safety_warnings.length) {
     el.selectedWarnings.innerHTML += renderTags(dish.safety_warnings, "warning");
   }
@@ -192,10 +340,10 @@ async function checkHealth() {
     const payload = await request("/health");
     const ok = payload.status === "healthy";
     setStatus(el.healthBadge, ok ? "healthy" : "degraded", ok ? "ok" : "bad");
-    logEvent(`Backend ${payload.status}, database ${payload.database}`);
+    logEvent(t("backendStatus", payload.status, payload.database));
   } catch (error) {
     setStatus(el.healthBadge, "offline", "bad");
-    logEvent(`Health check failed: ${error.message}`, "error");
+    logEvent(t("healthFailed", error.message), "error");
   }
 }
 
@@ -211,9 +359,9 @@ async function createUser() {
     });
     el.userId.value = payload.id;
     setStatus(el.profileBadge, "created", "ok");
-    logEvent(`Created user #${payload.id}`);
+    logEvent(t("createdUser", payload.id));
   } catch (error) {
-    logEvent(`Create user failed: ${error.message}`, "error");
+    logEvent(t("createUserFailed", error.message), "error");
   }
 }
 
@@ -221,9 +369,9 @@ async function loadProfile() {
   try {
     const payload = await request(`/api/profile/${el.userId.value}`);
     applyProfile(payload);
-    logEvent(`Loaded profile #${payload.user_id}`);
+    logEvent(t("loadedProfile", payload.user_id));
   } catch (error) {
-    logEvent(`Load profile failed: ${error.message}`, "error");
+    logEvent(t("loadProfileFailed", error.message), "error");
   }
 }
 
@@ -239,9 +387,9 @@ async function saveProfile() {
       }),
     });
     applyProfile(payload);
-    logEvent(`Saved profile #${payload.user_id}`);
+    logEvent(t("savedProfile", payload.user_id));
   } catch (error) {
-    logEvent(`Save profile failed: ${error.message}`, "error");
+    logEvent(t("saveProfileFailed", error.message), "error");
   }
 }
 
@@ -266,16 +414,17 @@ async function runSearch(mode) {
 
   try {
     const payload = await request(path);
-    renderResults(payload);
     state.selectedDish = null;
+    state.selectedCard = null;
+    renderResults(payload);
     el.orderBtn.disabled = true;
-    el.selectedTitle.textContent = "No dish selected";
-    el.selectedMeta.textContent = `${payload.total} items returned. Choose a card to inspect it.`;
+    el.selectedTitle.textContent = t("noDishSelected");
+    el.selectedMeta.textContent = t("itemsReturned", payload.total);
     el.selectedWarnings.innerHTML = "";
-    logEvent(`${mode === "recommend" ? "Recommendations" : "Search"} returned ${payload.total} items`);
+    logEvent(t("returnedItems", mode, payload.total));
     refreshHistory();
   } catch (error) {
-    logEvent(`${mode} failed: ${error.message}`, "error");
+    logEvent(t("modeFailed", mode, error.message), "error");
   }
 }
 
@@ -283,16 +432,16 @@ async function refreshHistory() {
   try {
     const payload = await request(`/api/profile/${el.userId.value}/history?limit=8`);
     if (!payload.items.length) {
-      el.historyList.textContent = "Search history is empty.";
+      el.historyList.textContent = t("historyEmpty");
       el.historyList.classList.add("muted");
       return;
     }
     el.historyList.classList.remove("muted");
     el.historyList.innerHTML = payload.items
-      .map((item) => `<div class="history-item">${escapeHtml(item.query_text)} - ${item.result_count} results</div>`)
+      .map((item) => `<div class="history-item">${escapeHtml(t("historyItem", item.query_text, item.result_count))}</div>`)
       .join("");
   } catch (error) {
-    logEvent(`History failed: ${error.message}`, "error");
+    logEvent(t("historyFailed", error.message), "error");
   }
 }
 
@@ -311,12 +460,51 @@ async function createMockOrder() {
         dish_name: state.selectedDish.dish_name,
         restaurant_name: state.selectedDish.restaurant_name,
         quantity: 1,
-        comment: "Created from static frontend demo",
+        comment: t("orderComment"),
       }),
     });
-    logEvent(`Mock order #${payload.event_id} created for ${state.selectedDish.dish_name}`);
+    logEvent(t("mockOrderCreated", payload.event_id, state.selectedDish.dish_name));
   } catch (error) {
-    logEvent(`Mock order failed: ${error.message}`, "error");
+    logEvent(t("mockOrderFailed", error.message), "error");
+  }
+}
+
+function applyLanguage(language) {
+  state.language = language;
+  localStorage.setItem("frontendLanguage", language);
+  document.documentElement.lang = language;
+
+  document.querySelectorAll("[data-i18n]").forEach((node) => {
+    node.textContent = t(node.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+    node.placeholder = t(node.dataset.i18nPlaceholder);
+  });
+  document.querySelectorAll("[data-status-key]").forEach((node) => {
+    node.textContent = t(node.dataset.statusKey);
+  });
+  document.querySelectorAll(".segment").forEach((button) => {
+    button.classList.toggle("active", button.dataset.lang === language);
+  });
+
+  renderChips(el.allergenOptions, ALLERGENS, "allergens");
+  renderChips(el.dietOptions, DIETS, "diets");
+
+  if (!el.query.dataset.userEdited) {
+    el.query.value = t("defaultQuery");
+  }
+  if (!el.notes.dataset.userEdited) {
+    el.notes.value = t("defaultNotes");
+  }
+  if (state.lastPayload) {
+    renderResults(state.lastPayload);
+  }
+  if (!state.selectedDish) {
+    el.selectedTitle.textContent = t("noDishSelected");
+    el.selectedMeta.textContent = t("selectedHint");
+  }
+  if (el.historyList.dataset.i18n) {
+    el.historyList.textContent = t(el.historyList.dataset.i18n);
   }
 }
 
@@ -325,7 +513,6 @@ function boot() {
   renderChips(el.dietOptions, DIETS, "diets");
   setChecked("allergens", ["peanuts", "milk"]);
   setChecked("diets", ["vegetarian"]);
-  el.notes.value = "Demo profile: avoid peanuts and milk.";
 
   document.querySelector("#checkHealthBtn").addEventListener("click", checkHealth);
   document.querySelector("#createUserBtn").addEventListener("click", createUser);
@@ -334,13 +521,24 @@ function boot() {
   document.querySelector("#searchBtn").addEventListener("click", () => runSearch("search"));
   document.querySelector("#recommendBtn").addEventListener("click", () => runSearch("recommend"));
   document.querySelector("#historyBtn").addEventListener("click", refreshHistory);
+  document.querySelectorAll(".segment").forEach((button) => {
+    button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+  });
   el.orderBtn.addEventListener("click", createMockOrder);
 
+  el.query.addEventListener("input", () => {
+    el.query.dataset.userEdited = "true";
+  });
+  el.notes.addEventListener("input", () => {
+    el.notes.dataset.userEdited = "true";
+  });
   el.query.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       runSearch("search");
     }
   });
+
+  applyLanguage(state.language);
 }
 
 boot();

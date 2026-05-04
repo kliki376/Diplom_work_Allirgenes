@@ -15,6 +15,7 @@ http://localhost:8000
 The page can:
 
 - check `/health`;
+- switch UI language between English and Russian;
 - create and load users;
 - save allergen and diet profile data;
 - call `/api/search` and `/api/recommendations`;
