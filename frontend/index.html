@@ -7,6 +7,55 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div id="registrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
+      <form id="registrationForm" class="registration-modal">
+        <div class="modal-copy">
+          <p class="eyebrow" data-i18n="registrationEyebrow">Personal safety profile</p>
+          <h2 id="registrationTitle" data-i18n="registrationTitle">Create your account</h2>
+          <p class="muted" data-i18n="registrationSubtitle">
+            Tell us who you are and which allergens must be excluded before you search the menu.
+          </p>
+        </div>
+
+        <div class="registration-grid">
+          <label class="field">
+            <span data-i18n="firstName">First name</span>
+            <input id="regFirstName" type="text" autocomplete="given-name" required />
+          </label>
+          <label class="field">
+            <span data-i18n="lastNameOptional">Last name optional</span>
+            <input id="regLastName" type="text" autocomplete="family-name" />
+          </label>
+          <label class="field">
+            <span data-i18n="login">Login</span>
+            <input id="regLogin" type="text" autocomplete="username" required />
+          </label>
+          <label class="field">
+            <span data-i18n="password">Password</span>
+            <input id="regPassword" type="password" autocomplete="new-password" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span data-i18n="notificationEmail">Email for notifications</span>
+          <input id="regNotificationEmail" type="text" autocomplete="email" required />
+        </label>
+        <p class="future-note" data-i18n="notificationFuture">
+          Notifications are not sent yet. This field is saved as a future integration point.
+        </p>
+
+        <div class="field">
+          <span data-i18n="chooseAllergens">Choose allergens</span>
+          <div id="registrationAllergenOptions" class="chip-grid modal-chip-grid"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="demoLoginBtn" class="button secondary" type="button" data-i18n="useDemo">Use demo profile</button>
+          <button class="button primary" type="submit" data-i18n="finishRegistration">Continue</button>
+        </div>
+      </form>
+    </div>
+
     <div class="shell">
       <aside class="sidebar" aria-label="Profile controls">
         <div class="brand">
@@ -50,6 +99,8 @@
             </label>
             <button id="loadProfileBtn" class="button secondary compact" type="button" data-i18n="load">Load</button>
           </div>
+
+          <button id="openRegistrationBtn" class="button secondary full" type="button" data-i18n="openRegistration">Open registration</button>
 
           <label class="field">
             <span>Email</span>

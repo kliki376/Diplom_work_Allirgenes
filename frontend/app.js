@@ -149,6 +149,48 @@ const I18N = {
   },
 };
 
+Object.assign(I18N.en, {
+  registrationEyebrow: "Personal safety profile",
+  registrationTitle: "Create your account",
+  registrationSubtitle: "Tell us who you are and which allergens must be excluded before you search the menu.",
+  firstName: "First name",
+  lastNameOptional: "Last name optional",
+  login: "Login",
+  password: "Password",
+  notificationEmail: "Email for notifications",
+  notificationFuture: "Notifications are not sent yet. This field is saved as a future integration point.",
+  chooseAllergens: "Choose allergens",
+  useDemo: "Use demo profile",
+  finishRegistration: "Continue",
+  openRegistration: "Open registration",
+  registrationFailed: (message) => `Registration failed: ${message}`,
+  registrationComplete: (id) => `Registration complete. User #${id} is ready.`,
+  demoProfileReady: "Demo profile is ready.",
+  registrationNotes: (email, login) =>
+    `Notification email (future): ${email}. Login: ${login}. Password is not stored in this demo frontend.`,
+});
+
+Object.assign(I18N.ru, {
+  registrationEyebrow: "Персональный профиль безопасности",
+  registrationTitle: "Создайте аккаунт",
+  registrationSubtitle: "Расскажите, кто вы, и какие аллергены нужно исключить до поиска блюд.",
+  firstName: "Имя",
+  lastNameOptional: "Фамилия необязательно",
+  login: "Логин",
+  password: "Пароль",
+  notificationEmail: "Почта для уведомлений",
+  notificationFuture: "Уведомления пока не отправляются. Поле сохраняется как задел для будущей интеграции.",
+  chooseAllergens: "Выберите аллергены",
+  useDemo: "Демо-профиль",
+  finishRegistration: "Продолжить",
+  openRegistration: "Открыть регистрацию",
+  registrationFailed: (message) => `Регистрация не удалась: ${message}`,
+  registrationComplete: (id) => `Регистрация завершена. Пользователь #${id} готов.`,
+  demoProfileReady: "Демо-профиль готов.",
+  registrationNotes: (email, login) =>
+    `Почта для уведомлений (будущая функция): ${email}. Логин: ${login}. Пароль не сохраняется в этом demo-frontend.`,
+});
+
 const state = {
   language: localStorage.getItem("frontendLanguage") || "en",
   selectedDish: null,
@@ -176,6 +218,14 @@ const el = {
   orderBtn: document.querySelector("#orderBtn"),
   historyList: document.querySelector("#historyList"),
   eventLog: document.querySelector("#eventLog"),
+  registrationModal: document.querySelector("#registrationModal"),
+  registrationForm: document.querySelector("#registrationForm"),
+  regFirstName: document.querySelector("#regFirstName"),
+  regLastName: document.querySelector("#regLastName"),
+  regLogin: document.querySelector("#regLogin"),
+  regPassword: document.querySelector("#regPassword"),
+  regNotificationEmail: document.querySelector("#regNotificationEmail"),
+  registrationAllergenOptions: document.querySelector("#registrationAllergenOptions"),
 };
 
 function t(key, ...args) {
@@ -404,6 +454,87 @@ function applyProfile(payload) {
   setStatus(el.profileBadge, "loaded", "ok");
 }
 
+function showRegistrationModal() {
+  el.registrationModal.classList.add("open");
+  document.body.classList.add("modal-open");
+  window.setTimeout(() => el.regFirstName.focus(), 0);
+}
+
+function hideRegistrationModal() {
+  el.registrationModal.classList.remove("open");
+  document.body.classList.remove("modal-open");
+}
+
+async function findOrCreateRegisteredUser(payload) {
+  try {
+    return await request("/api/profile/users", {
+      method: "POST",
+      body: JSON.stringify({
+        email: payload.notificationEmail,
+        full_name: payload.fullName,
+        external_id: payload.login,
+      }),
+    });
+  } catch (error) {
+    if (!error.message.includes("already exists")) {
+      throw error;
+    }
+    const lookup = await request(`/api/profile/lookup/by-identity?email=${encodeURIComponent(payload.notificationEmail)}`);
+    return { id: lookup.user_id, email: lookup.email, full_name: lookup.full_name, external_id: lookup.external_id };
+  }
+}
+
+async function handleRegistration(event) {
+  event.preventDefault();
+  const firstName = el.regFirstName.value.trim();
+  const lastName = el.regLastName.value.trim();
+  const login = el.regLogin.value.trim();
+  const notificationEmail = el.regNotificationEmail.value.trim();
+  const password = el.regPassword.value;
+
+  if (!firstName || !login || !notificationEmail || !password) {
+    return;
+  }
+
+  const fullName = [firstName, lastName].filter(Boolean).join(" ");
+  const selectedAllergens = getChecked("registrationAllergens");
+
+  try {
+    const user = await findOrCreateRegisteredUser({ notificationEmail, fullName, login });
+    el.userId.value = user.id;
+    el.email.value = notificationEmail;
+    el.fullName.value = fullName;
+    el.notes.value = t("registrationNotes", notificationEmail, login);
+    setChecked("allergens", selectedAllergens);
+    setChecked("diets", []);
+
+    const profile = await request(`/api/profile/${user.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        allergen_codes: selectedAllergens,
+        dietary_preference_codes: [],
+        notes: el.notes.value,
+      }),
+    });
+    applyProfile(profile);
+    hideRegistrationModal();
+    logEvent(t("registrationComplete", profile.user_id));
+  } catch (error) {
+    logEvent(t("registrationFailed", error.message), "error");
+  }
+}
+
+async function useDemoProfile() {
+  try {
+    const profile = await request("/api/profile/lookup/by-identity?email=demo@example.com");
+    applyProfile(profile);
+    hideRegistrationModal();
+    logEvent(t("demoProfileReady"));
+  } catch (error) {
+    logEvent(t("loadProfileFailed", error.message), "error");
+  }
+}
+
 async function runSearch(mode) {
   const userId = el.userId.value;
   const query = encodeURIComponent(el.query.value.trim());
@@ -489,6 +620,7 @@ function applyLanguage(language) {
 
   renderChips(el.allergenOptions, ALLERGENS, "allergens");
   renderChips(el.dietOptions, DIETS, "diets");
+  renderChips(el.registrationAllergenOptions, ALLERGENS, "registrationAllergens");
 
   if (!el.query.dataset.userEdited) {
     el.query.value = t("defaultQuery");
@@ -511,6 +643,7 @@ function applyLanguage(language) {
 function boot() {
   renderChips(el.allergenOptions, ALLERGENS, "allergens");
   renderChips(el.dietOptions, DIETS, "diets");
+  renderChips(el.registrationAllergenOptions, ALLERGENS, "registrationAllergens");
   setChecked("allergens", ["peanuts", "milk"]);
   setChecked("diets", ["vegetarian"]);
 
@@ -518,9 +651,12 @@ function boot() {
   document.querySelector("#createUserBtn").addEventListener("click", createUser);
   document.querySelector("#loadProfileBtn").addEventListener("click", loadProfile);
   document.querySelector("#saveProfileBtn").addEventListener("click", saveProfile);
+  document.querySelector("#openRegistrationBtn").addEventListener("click", showRegistrationModal);
   document.querySelector("#searchBtn").addEventListener("click", () => runSearch("search"));
   document.querySelector("#recommendBtn").addEventListener("click", () => runSearch("recommend"));
   document.querySelector("#historyBtn").addEventListener("click", refreshHistory);
+  document.querySelector("#demoLoginBtn").addEventListener("click", useDemoProfile);
+  el.registrationForm.addEventListener("submit", handleRegistration);
   document.querySelectorAll(".segment").forEach((button) => {
     button.addEventListener("click", () => applyLanguage(button.dataset.lang));
   });
@@ -539,6 +675,7 @@ function boot() {
   });
 
   applyLanguage(state.language);
+  showRegistrationModal();
 }
 
 boot();
