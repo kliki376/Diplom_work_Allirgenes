@@ -220,6 +220,8 @@ Object.assign(I18N.en, {
   menuButton: "Menu",
   profileButton: "Your profile",
   profileEyebrow: "Personal area",
+  loginError: "Could not sign in. Check that backend is running on localhost:8000, or try again.",
+  loginProgress: "Signing in...",
 });
 
 Object.assign(I18N.ru, {
@@ -233,6 +235,8 @@ Object.assign(I18N.ru, {
   menuButton: "Меню",
   profileButton: "Ваш профиль",
   profileEyebrow: "Личный кабинет",
+  loginError: "Не удалось войти. Проверьте, что backend запущен на localhost:8000, или попробуйте еще раз.",
+  loginProgress: "Входим...",
 });
 
 const state = {
@@ -267,6 +271,7 @@ const el = {
   loginForm: document.querySelector("#loginForm"),
   loginInput: document.querySelector("#loginInput"),
   loginPassword: document.querySelector("#loginPassword"),
+  authMessage: document.querySelector("#authMessage"),
   registrationModal: document.querySelector("#registrationModal"),
   registrationForm: document.querySelector("#registrationForm"),
   regFirstName: document.querySelector("#regFirstName"),
@@ -584,6 +589,8 @@ function hideRegistrationModal() {
 function showLoginModal() {
   el.registrationModal.classList.remove("open");
   el.loginModal.classList.add("open");
+  el.authMessage.textContent = "";
+  el.authMessage.classList.remove("ok");
   document.body.classList.add("modal-open");
   window.setTimeout(() => el.loginInput.focus(), 0);
 }
@@ -606,6 +613,8 @@ async function loginDemoUser(event) {
   event.preventDefault();
   const login = el.loginInput.value.trim() || "anna.safebite";
   const email = login.includes("@") ? login : "anna@example.com";
+  el.authMessage.textContent = t("loginProgress");
+  el.authMessage.classList.add("ok");
   try {
     const user = await findOrCreateRegisteredUser({
       notificationEmail: email,
@@ -629,9 +638,13 @@ async function loginDemoUser(event) {
     });
     applyProfile(profile);
     hideLoginModal();
+    el.authMessage.textContent = "";
+    el.authMessage.classList.remove("ok");
     logEvent(t("demoProfileReady"));
     await runSearch("recommend");
   } catch (error) {
+    el.authMessage.textContent = `${t("loginError")} ${error.message}`;
+    el.authMessage.classList.remove("ok");
     logEvent(t("loadProfileFailed", error.message), "error");
   }
 }
