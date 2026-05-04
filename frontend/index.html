@@ -1,201 +1,213 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Food Safety Demo</title>
+    <title>SafeBite</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
+    <div id="loginModal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <form id="loginForm" class="auth-modal">
+        <div class="modal-copy">
+          <p class="eyebrow" data-i18n="loginEyebrow">Добро пожаловать</p>
+          <h2 id="loginTitle" data-i18n="loginTitle">Вход в SafeBite</h2>
+          <p class="muted" data-i18n="loginSubtitle">Войдите, чтобы увидеть меню, отфильтрованное под ваши аллергены.</p>
+        </div>
+        <label class="field">
+          <span data-i18n="login">Логин</span>
+          <input id="loginInput" type="text" autocomplete="username" value="anna.safebite" required />
+        </label>
+        <label class="field">
+          <span data-i18n="password">Пароль</span>
+          <input id="loginPassword" type="password" autocomplete="current-password" value="demo12345" required />
+        </label>
+        <button class="button primary full" type="submit" data-i18n="signIn">Войти</button>
+        <p class="auth-switch">
+          <span data-i18n="noAccount">Нет аккаунта?</span>
+          <button id="showRegisterBtn" type="button" data-i18n="registerLink">Зарегистрироваться</button>
+        </p>
+      </form>
+    </div>
+
     <div id="registrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
       <form id="registrationForm" class="registration-modal">
         <div class="modal-copy">
-          <p class="eyebrow" data-i18n="registrationEyebrow">Personal safety profile</p>
-          <h2 id="registrationTitle" data-i18n="registrationTitle">Create your account</h2>
+          <p class="eyebrow" data-i18n="registrationEyebrow">Профиль безопасности</p>
+          <h2 id="registrationTitle" data-i18n="registrationTitle">Создайте аккаунт</h2>
           <p class="muted" data-i18n="registrationSubtitle">
-            Tell us who you are and which allergens must be excluded before you search the menu.
+            Укажите данные и аллергены, которые нужно исключить из меню.
           </p>
         </div>
 
         <div class="registration-grid">
           <label class="field">
-            <span data-i18n="firstName">First name</span>
+            <span data-i18n="firstName">Имя</span>
             <input id="regFirstName" type="text" autocomplete="given-name" required />
           </label>
           <label class="field">
-            <span data-i18n="lastNameOptional">Last name optional</span>
+            <span data-i18n="lastNameOptional">Фамилия необязательно</span>
             <input id="regLastName" type="text" autocomplete="family-name" />
           </label>
           <label class="field">
-            <span data-i18n="login">Login</span>
+            <span data-i18n="login">Логин</span>
             <input id="regLogin" type="text" autocomplete="username" required />
           </label>
           <label class="field">
-            <span data-i18n="password">Password</span>
+            <span data-i18n="password">Пароль</span>
             <input id="regPassword" type="password" autocomplete="new-password" required />
           </label>
         </div>
 
         <label class="field">
-          <span data-i18n="notificationEmail">Email for notifications</span>
+          <span data-i18n="notificationEmail">Почта для уведомлений</span>
           <input id="regNotificationEmail" type="text" autocomplete="email" required />
         </label>
         <p class="future-note" data-i18n="notificationFuture">
-          Notifications are not sent yet. This field is saved as a future integration point.
+          Уведомления пока не отправляются. Это поле оставлено для будущей интеграции.
         </p>
 
         <div class="field">
-          <span data-i18n="chooseAllergens">Choose allergens</span>
+          <span data-i18n="chooseAllergens">Выберите аллергены</span>
           <div id="registrationAllergenOptions" class="chip-grid modal-chip-grid"></div>
         </div>
 
         <div class="modal-actions">
-          <button id="demoLoginBtn" class="button secondary" type="button" data-i18n="useDemo">Use demo profile</button>
-          <button class="button primary" type="submit" data-i18n="finishRegistration">Continue</button>
+          <button id="backToLoginBtn" class="button secondary" type="button" data-i18n="backToLogin">Назад ко входу</button>
+          <button class="button primary" type="submit" data-i18n="finishRegistration">Продолжить</button>
         </div>
       </form>
     </div>
 
-    <div class="shell">
-      <aside class="sidebar" aria-label="Profile controls">
+    <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="productTitle">
+      <article class="product-modal">
+        <button id="closeProductBtn" class="close-button" type="button" aria-label="Закрыть">×</button>
+        <div id="productImage" class="product-image"></div>
+        <div class="product-details">
+          <p id="productRestaurant" class="eyebrow">Restaurant</p>
+          <h2 id="productTitle">Dish</h2>
+          <p id="productDescription" class="muted"></p>
+          <div id="productTags" class="tag-row"></div>
+          <p id="productExplanation" class="explanation"></p>
+          <button id="orderBtn" class="button primary full" type="button" disabled data-i18n="createOrder">Оформить mock-заказ</button>
+        </div>
+      </article>
+    </div>
+
+    <div class="app-shell">
+      <header class="topbar">
         <div class="brand">
           <span class="brand-mark">FS</span>
           <div>
-            <p class="eyebrow" data-i18n="brandEyebrow">Diploma MVP</p>
+            <p class="eyebrow" data-i18n="brandEyebrow">Дипломный MVP</p>
             <h1 data-i18n="brandTitle">SafeBite</h1>
           </div>
         </div>
-
-        <section class="language-switcher" aria-label="Language">
-          <span data-i18n="languageLabel">Language</span>
+        <nav class="main-nav" aria-label="Навигация">
+          <button id="menuViewBtn" class="nav-button active" type="button" data-view="menu" data-i18n="menuButton">Меню</button>
+          <button id="profileViewBtn" class="nav-button" type="button" data-view="profile" data-i18n="profileButton">Ваш профиль</button>
+        </nav>
+        <section class="language-switcher compact-language" aria-label="Язык">
+          <span data-i18n="languageLabel">Язык</span>
           <div class="segmented" role="group" aria-label="Language selector">
-            <button id="langEnBtn" class="segment active" type="button" data-lang="en">EN</button>
-            <button id="langRuBtn" class="segment" type="button" data-lang="ru">RU</button>
+            <button class="segment" type="button" data-lang="en">EN</button>
+            <button class="segment active" type="button" data-lang="ru">RU</button>
           </div>
         </section>
-
-        <section class="panel dev-panel">
-          <div class="panel-heading">
-            <h2 data-i18n="backendTitle">Connection</h2>
-            <span id="healthBadge" class="status neutral" data-status-key="notChecked">not checked</span>
-          </div>
-          <label class="field">
-            <span data-i18n="apiUrl">API URL</span>
-            <input id="apiUrl" type="url" value="http://localhost:8000" />
-          </label>
-          <button id="checkHealthBtn" class="button secondary" type="button" data-i18n="checkBackend">Check backend</button>
-        </section>
-
-        <section class="panel">
-          <div class="panel-heading">
-            <h2 data-i18n="profileTitle">Profile</h2>
-            <span id="profileBadge" class="status neutral" data-status-key="empty">empty</span>
-          </div>
-
-          <div class="inline-fields technical-control">
-            <label class="field">
-              <span data-i18n="userId">User ID</span>
-              <input id="userId" type="number" min="1" value="1" />
-            </label>
-            <button id="loadProfileBtn" class="button secondary compact" type="button" data-i18n="load">Load</button>
-          </div>
-
-          <button id="openRegistrationBtn" class="button secondary full" type="button" data-i18n="openRegistration">Open registration</button>
-
-          <label class="field">
-            <span>Email</span>
-            <input id="email" type="email" value="demo@example.com" />
-          </label>
-          <label class="field">
-            <span data-i18n="fullName">Full name</span>
-            <input id="fullName" type="text" value="Demo User" />
-          </label>
-
-          <div class="field">
-            <span data-i18n="allergens">Allergens</span>
-            <div id="allergenOptions" class="chip-grid"></div>
-          </div>
-
-          <div class="field">
-            <span data-i18n="diet">Diet</span>
-            <div id="dietOptions" class="chip-grid compact-grid"></div>
-          </div>
-
-          <label class="field">
-            <span data-i18n="notes">Notes</span>
-            <textarea id="notes" rows="3" placeholder="Preferences, dislikes, sensitivity notes" data-i18n-placeholder="notesPlaceholder"></textarea>
-          </label>
-
-          <div class="button-row">
-            <button id="createUserBtn" class="button secondary technical-control" type="button" data-i18n="createUser">Create user</button>
-            <button id="saveProfileBtn" class="button primary" type="button" data-i18n="saveProfile">Save profile</button>
-          </div>
-        </section>
-      </aside>
+      </header>
 
       <main class="main">
-        <section class="hero">
-          <div class="hero-copy">
-            <p class="eyebrow" data-i18n="heroEyebrow">Eat with confidence</p>
-            <h2 data-i18n="heroTitle">Your menu, filtered for your allergies</h2>
-            <p data-i18n="heroSubtitle">
-              Build a safety profile once, then search dishes with allergen filtering, explanations, and quick ordering.
-            </p>
-          </div>
-          <div class="hero-metrics" aria-label="Safety highlights">
-            <div>
-              <strong>14</strong>
-              <span data-i18n="heroMetricAllergens">EU allergens</span>
+        <section id="menuView" class="view">
+          <section class="hero menu-hero">
+            <div class="hero-copy">
+              <p class="eyebrow" data-i18n="heroEyebrow">Ешьте спокойнее</p>
+              <h2 data-i18n="heroTitle">Меню, отфильтрованное под ваши аллергии</h2>
+              <p data-i18n="heroSubtitle">
+                Мы показываем только блюда, которые прошли фильтрацию по вашему профилю безопасности.
+              </p>
             </div>
+          </section>
+
+          <section class="toolbar" aria-label="Поиск блюд">
             <div>
-              <strong>AI</strong>
-              <span data-i18n="heroMetricExplain">clear explanations</span>
+              <p class="eyebrow" data-i18n="catalogEyebrow">Персональный каталог</p>
+              <h2 data-i18n="searchTitle">Выбор пользователей</h2>
             </div>
-            <div>
-              <strong>0</strong>
-              <span data-i18n="heroMetricPayments">real payments in MVP</span>
+            <div class="searchbar">
+              <input id="query" type="search" value="легкий суп без арахиса" />
+              <button id="searchBtn" class="button primary" type="button" data-i18n="search">Найти</button>
+              <button id="recommendBtn" class="button secondary" type="button" data-i18n="recommend">Рекомендации</button>
             </div>
-          </div>
+          </section>
+
+          <section id="noticeArea" class="notice-area" aria-live="polite"></section>
+          <section id="results" class="results product-grid" aria-live="polite"></section>
         </section>
 
-        <section class="toolbar" aria-label="Search controls">
-          <div>
-            <p class="eyebrow" data-i18n="catalogEyebrow">Personalized catalog</p>
-            <h2 data-i18n="searchTitle">Find safe dishes</h2>
-          </div>
-          <div class="searchbar">
-            <input id="query" type="search" value="light soup without peanuts" />
-            <button id="searchBtn" class="button primary" type="button" data-i18n="search">Search</button>
-            <button id="recommendBtn" class="button secondary" type="button" data-i18n="recommend">Recommend</button>
-          </div>
-        </section>
+        <section id="profileView" class="view hidden">
+          <section class="profile-page">
+            <div class="profile-header">
+              <div>
+                <p class="eyebrow" data-i18n="profileEyebrow">Личный кабинет</p>
+                <h2 data-i18n="profileTitle">Ваш профиль</h2>
+              </div>
+              <span id="profileBadge" class="status neutral" data-status-key="empty">пусто</span>
+            </div>
 
-        <section id="noticeArea" class="notice-area" aria-live="polite"></section>
-        <section id="results" class="results" aria-live="polite"></section>
+            <div class="profile-layout">
+              <section class="panel profile-card">
+                <button id="openRegistrationBtn" class="button secondary full" type="button" data-i18n="openRegistration">
+                  Изменить данные регистрации
+                </button>
+                <input id="userId" class="technical-control" type="number" min="1" value="1" />
+                <label class="field">
+                  <span>Email</span>
+                  <input id="email" type="email" value="anna@example.com" />
+                </label>
+                <label class="field">
+                  <span data-i18n="fullName">Имя</span>
+                  <input id="fullName" type="text" value="Анна Смирнова" />
+                </label>
+                <label class="field">
+                  <span data-i18n="notes">Заметки</span>
+                  <textarea id="notes" rows="4" data-i18n-placeholder="notesPlaceholder"></textarea>
+                </label>
+                <button id="saveProfileBtn" class="button primary full" type="button" data-i18n="saveProfile">Сохранить профиль</button>
+              </section>
+
+              <section class="panel">
+                <h3 data-i18n="allergens">Аллергены</h3>
+                <div id="allergenOptions" class="chip-grid"></div>
+              </section>
+
+              <section class="panel">
+                <h3 data-i18n="diet">Питание</h3>
+                <div id="dietOptions" class="chip-grid compact-grid"></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-heading">
+                  <h3 data-i18n="history">История</h3>
+                  <button id="historyBtn" class="icon-button" type="button" data-i18n="refresh">Обновить</button>
+                </div>
+                <div id="historyList" class="history-list muted" data-i18n="noHistoryLoaded">История не загружена.</div>
+              </section>
+            </div>
+          </section>
+        </section>
       </main>
 
-      <aside class="inspector" aria-label="Details">
-        <section class="panel selected-panel">
-          <p class="eyebrow" data-i18n="selectedEyebrow">Selected dish</p>
-          <h2 id="selectedTitle" data-i18n="noDishSelected">No dish selected</h2>
-          <p id="selectedMeta" class="muted" data-i18n="selectedHint">Choose a dish card to inspect safety details and create a mock order.</p>
-          <div id="selectedWarnings" class="warning-list"></div>
-          <button id="orderBtn" class="button primary full" type="button" disabled data-i18n="createOrder">Create mock order</button>
-        </section>
-
-        <section class="panel">
-          <div class="panel-heading">
-            <h2 data-i18n="history">History</h2>
-            <button id="historyBtn" class="icon-button" type="button" aria-label="Refresh history" data-i18n="refresh">Refresh</button>
-          </div>
-          <div id="historyList" class="history-list muted" data-i18n="noHistoryLoaded">No history loaded.</div>
-        </section>
-
-        <section class="panel">
-          <h2 data-i18n="eventLog">Event log</h2>
-          <div id="eventLog" class="event-log muted" data-i18n="ready">Ready.</div>
-        </section>
-      </aside>
+      <section class="developer-only" aria-hidden="true">
+        <input id="apiUrl" type="url" value="http://localhost:8000" />
+        <span id="healthBadge" class="status neutral" data-status-key="notChecked">не проверено</span>
+        <button id="checkHealthBtn" type="button">check</button>
+        <button id="createUserBtn" type="button">create</button>
+        <button id="loadProfileBtn" type="button">load</button>
+        <div id="selectedWarnings"></div>
+        <h2 id="selectedTitle"></h2>
+        <p id="selectedMeta"></p>
+        <div id="eventLog" data-i18n="ready">Готово.</div>
+      </section>
     </div>
 
     <script src="./app.js"></script>

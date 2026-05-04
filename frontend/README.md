@@ -1,6 +1,6 @@
 # Static Frontend Demo
 
-Local demo UI for the FastAPI backend. It is intentionally static: no npm install, no build step, and no framework lock-in.
+Local user-facing prototype for the FastAPI backend. It is intentionally static: no npm install, no build step, and no framework lock-in.
 
 `http://localhost:8080` is only a local address on the developer machine. It is not a production URL for real users.
 
@@ -19,6 +19,9 @@ The page can:
 - check `/health`;
 - switch UI language between English and Russian;
 - show a first-load registration modal with name, login, password field, notification email, and allergen selection;
+- show a first-load sign-in modal and a separate registration flow;
+- render dish cards with product images and an item detail modal;
+- keep the user profile on a separate screen opened through "Your profile";
 - create and load users;
 - save allergen and diet profile data;
 - call `/api/search` and `/api/recommendations`;

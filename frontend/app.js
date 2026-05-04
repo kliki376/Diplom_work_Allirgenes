@@ -209,12 +209,39 @@ Object.assign(I18N.ru, {
     `Почта для уведомлений (будущая функция): ${email}. Логин: ${login}. Пароль не сохраняется в этом demo-frontend.`,
 });
 
+Object.assign(I18N.en, {
+  loginEyebrow: "Welcome back",
+  loginTitle: "Sign in to SafeBite",
+  loginSubtitle: "Sign in to see a menu filtered for your allergens.",
+  signIn: "Sign in",
+  noAccount: "No account?",
+  registerLink: "Create one",
+  backToLogin: "Back to sign in",
+  menuButton: "Menu",
+  profileButton: "Your profile",
+  profileEyebrow: "Personal area",
+});
+
+Object.assign(I18N.ru, {
+  loginEyebrow: "Добро пожаловать",
+  loginTitle: "Вход в SafeBite",
+  loginSubtitle: "Войдите, чтобы увидеть меню, отфильтрованное под ваши аллергены.",
+  signIn: "Войти",
+  noAccount: "Нет аккаунта?",
+  registerLink: "Зарегистрироваться",
+  backToLogin: "Назад ко входу",
+  menuButton: "Меню",
+  profileButton: "Ваш профиль",
+  profileEyebrow: "Личный кабинет",
+});
+
 const state = {
-  language: localStorage.getItem("frontendLanguage") || "en",
+  language: "ru",
   selectedDish: null,
   selectedCard: null,
   lastPayload: null,
   lastProfile: null,
+  activeView: "menu",
 };
 
 const el = {
@@ -236,6 +263,10 @@ const el = {
   orderBtn: document.querySelector("#orderBtn"),
   historyList: document.querySelector("#historyList"),
   eventLog: document.querySelector("#eventLog"),
+  loginModal: document.querySelector("#loginModal"),
+  loginForm: document.querySelector("#loginForm"),
+  loginInput: document.querySelector("#loginInput"),
+  loginPassword: document.querySelector("#loginPassword"),
   registrationModal: document.querySelector("#registrationModal"),
   registrationForm: document.querySelector("#registrationForm"),
   regFirstName: document.querySelector("#regFirstName"),
@@ -244,6 +275,15 @@ const el = {
   regPassword: document.querySelector("#regPassword"),
   regNotificationEmail: document.querySelector("#regNotificationEmail"),
   registrationAllergenOptions: document.querySelector("#registrationAllergenOptions"),
+  productModal: document.querySelector("#productModal"),
+  productImage: document.querySelector("#productImage"),
+  productRestaurant: document.querySelector("#productRestaurant"),
+  productTitle: document.querySelector("#productTitle"),
+  productDescription: document.querySelector("#productDescription"),
+  productTags: document.querySelector("#productTags"),
+  productExplanation: document.querySelector("#productExplanation"),
+  menuView: document.querySelector("#menuView"),
+  profileView: document.querySelector("#profileView"),
 };
 
 function t(key, ...args) {
@@ -346,25 +386,25 @@ function renderResults(payload) {
 
   payload.items.forEach((dish) => {
     const card = document.createElement("article");
-    card.className = "dish-card";
+    card.className = "dish-card product-card";
     card.tabIndex = 0;
     card.innerHTML = `
+      <div class="dish-image" style="background-image: url('${foodImageDataUri(dish)}')"></div>
       <div class="dish-title">
         <h3>${escapeHtml(dish.dish_name)}</h3>
-        <span class="score">${Math.round((dish.relevance_score || 0) * 100)}%</span>
+        <button class="add-button" type="button" aria-label="Открыть карточку">+</button>
       </div>
       <p class="muted">${escapeHtml(dish.restaurant_name)}</p>
-      <p class="description">${escapeHtml(dish.description || t("ingredientUnavailable"))}</p>
+      <p class="description">${escapeHtml(shortText(dish.description || t("ingredientUnavailable"), 78))}</p>
       <div class="tag-row">
         ${renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"))}
         ${renderTags(dish.safety_warnings, "warning")}
       </div>
-      <p class="explanation">${escapeHtml(dish.explanation_hint || t("explanationUnavailable"))}</p>
     `;
-    card.addEventListener("click", () => selectDish(dish, card));
+    card.addEventListener("click", () => openProductCard(dish, card));
     card.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
-        selectDish(dish, card);
+        openProductCard(dish, card);
       }
     });
     el.results.appendChild(card);
@@ -373,6 +413,42 @@ function renderResults(payload) {
       selectDish(dish, card);
     }
   });
+}
+
+function shortText(value, limit) {
+  const text = String(value);
+  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
+}
+
+function foodImageDataUri(dish) {
+  const name = dish.dish_name || "Dish";
+  const palette = [
+    ["#f06f3c", "#ffeaa3", "#17705b"],
+    ["#b6426d", "#fff0d7", "#20a073"],
+    ["#17705b", "#dff6df", "#f06f3c"],
+    ["#a86c1d", "#fff6e8", "#b6426d"],
+  ][dish.dish_id % 4];
+  const initials = name
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+      <rect width="640" height="420" rx="36" fill="${palette[1]}"/>
+      <circle cx="500" cy="82" r="86" fill="${palette[2]}" opacity=".2"/>
+      <circle cx="132" cy="346" r="104" fill="${palette[0]}" opacity=".18"/>
+      <ellipse cx="320" cy="245" rx="188" ry="56" fill="#ffffff" opacity=".92"/>
+      <ellipse cx="320" cy="226" rx="150" ry="48" fill="${palette[0]}"/>
+      <path d="M178 214c22-72 262-72 284 0 6 18-18 36-58 42-52 8-116 8-168 0-40-6-64-24-58-42Z" fill="#f4b45f"/>
+      <path d="M204 230c62 28 170 28 232 0" fill="none" stroke="#fff6e8" stroke-width="14" stroke-linecap="round"/>
+      <circle cx="248" cy="202" r="7" fill="#6f3a1f"/>
+      <circle cx="320" cy="194" r="7" fill="#6f3a1f"/>
+      <circle cx="392" cy="202" r="7" fill="#6f3a1f"/>
+      <text x="320" y="332" text-anchor="middle" font-family="Inter, Arial" font-size="58" font-weight="800" fill="${palette[2]}">${initials}</text>
+    </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function renderTags(values, kind, emptyLabel = "") {
@@ -384,7 +460,9 @@ function selectDish(dish, card) {
   state.selectedDish = dish;
   state.selectedCard = card;
   document.querySelectorAll(".dish-card").forEach((item) => item.classList.remove("selected"));
-  card.classList.add("selected");
+  if (card) {
+    card.classList.add("selected");
+  }
   el.selectedTitle.textContent = dish.dish_name;
   el.selectedMeta.textContent = `${dish.restaurant_name} - ${dish.description || t("ingredientUnavailable")}`;
   el.selectedWarnings.innerHTML = renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"));
@@ -392,6 +470,25 @@ function selectDish(dish, card) {
     el.selectedWarnings.innerHTML += renderTags(dish.safety_warnings, "warning");
   }
   el.orderBtn.disabled = false;
+}
+
+function openProductCard(dish, card) {
+  selectDish(dish, card);
+  el.productImage.style.backgroundImage = `url('${foodImageDataUri(dish)}')`;
+  el.productRestaurant.textContent = dish.restaurant_name;
+  el.productTitle.textContent = dish.dish_name;
+  el.productDescription.textContent = dish.description || t("ingredientUnavailable");
+  el.productTags.innerHTML =
+    renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens")) +
+    renderTags(dish.safety_warnings, "warning");
+  el.productExplanation.textContent = dish.explanation_hint || t("explanationUnavailable");
+  el.productModal.classList.add("open");
+  document.body.classList.add("modal-open");
+}
+
+function closeProductCard() {
+  el.productModal.classList.remove("open");
+  document.body.classList.remove("modal-open");
 }
 
 function escapeHtml(value) {
@@ -473,6 +570,7 @@ function applyProfile(payload) {
 }
 
 function showRegistrationModal() {
+  el.loginModal.classList.remove("open");
   el.registrationModal.classList.add("open");
   document.body.classList.add("modal-open");
   window.setTimeout(() => el.regFirstName.focus(), 0);
@@ -481,6 +579,61 @@ function showRegistrationModal() {
 function hideRegistrationModal() {
   el.registrationModal.classList.remove("open");
   document.body.classList.remove("modal-open");
+}
+
+function showLoginModal() {
+  el.registrationModal.classList.remove("open");
+  el.loginModal.classList.add("open");
+  document.body.classList.add("modal-open");
+  window.setTimeout(() => el.loginInput.focus(), 0);
+}
+
+function hideLoginModal() {
+  el.loginModal.classList.remove("open");
+  document.body.classList.remove("modal-open");
+}
+
+function showView(viewName) {
+  state.activeView = viewName;
+  el.menuView.classList.toggle("hidden", viewName !== "menu");
+  el.profileView.classList.toggle("hidden", viewName !== "profile");
+  document.querySelectorAll(".nav-button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.view === viewName);
+  });
+}
+
+async function loginDemoUser(event) {
+  event.preventDefault();
+  const login = el.loginInput.value.trim() || "anna.safebite";
+  const email = login.includes("@") ? login : "anna@example.com";
+  try {
+    const user = await findOrCreateRegisteredUser({
+      notificationEmail: email,
+      fullName: "Анна Смирнова",
+      login,
+    });
+    el.userId.value = user.id;
+    el.email.value = email;
+    el.fullName.value = user.full_name || "Анна Смирнова";
+    el.notes.value = t("registrationNotes", email, login);
+    setChecked("allergens", ["peanuts", "milk"]);
+    setChecked("diets", ["vegetarian"]);
+
+    const profile = await request(`/api/profile/${user.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        allergen_codes: ["peanuts", "milk"],
+        dietary_preference_codes: ["vegetarian"],
+        notes: el.notes.value,
+      }),
+    });
+    applyProfile(profile);
+    hideLoginModal();
+    logEvent(t("demoProfileReady"));
+    await runSearch("recommend");
+  } catch (error) {
+    logEvent(t("loadProfileFailed", error.message), "error");
+  }
 }
 
 async function findOrCreateRegisteredUser(payload) {
@@ -537,6 +690,7 @@ async function handleRegistration(event) {
     applyProfile(profile);
     hideRegistrationModal();
     logEvent(t("registrationComplete", profile.user_id));
+    await runSearch("recommend");
   } catch (error) {
     logEvent(t("registrationFailed", error.message), "error");
   }
@@ -544,10 +698,23 @@ async function handleRegistration(event) {
 
 async function useDemoProfile() {
   try {
-    const profile = await request("/api/profile/lookup/by-identity?email=demo@example.com");
+    const user = await findOrCreateRegisteredUser({
+      notificationEmail: "anna@example.com",
+      fullName: "Анна Смирнова",
+      login: "anna.safebite",
+    });
+    const profile = await request(`/api/profile/${user.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        allergen_codes: ["peanuts", "milk"],
+        dietary_preference_codes: ["vegetarian"],
+        notes: t("registrationNotes", "anna@example.com", "anna.safebite"),
+      }),
+    });
     applyProfile(profile);
     hideRegistrationModal();
     logEvent(t("demoProfileReady"));
+    await runSearch("recommend");
   } catch (error) {
     logEvent(t("loadProfileFailed", error.message), "error");
   }
@@ -670,11 +837,18 @@ function boot() {
   document.querySelector("#loadProfileBtn").addEventListener("click", loadProfile);
   document.querySelector("#saveProfileBtn").addEventListener("click", saveProfile);
   document.querySelector("#openRegistrationBtn").addEventListener("click", showRegistrationModal);
+  document.querySelector("#showRegisterBtn").addEventListener("click", showRegistrationModal);
+  document.querySelector("#backToLoginBtn").addEventListener("click", showLoginModal);
   document.querySelector("#searchBtn").addEventListener("click", () => runSearch("search"));
   document.querySelector("#recommendBtn").addEventListener("click", () => runSearch("recommend"));
   document.querySelector("#historyBtn").addEventListener("click", refreshHistory);
   document.querySelector("#demoLoginBtn").addEventListener("click", useDemoProfile);
+  document.querySelector("#closeProductBtn").addEventListener("click", closeProductCard);
+  el.loginForm.addEventListener("submit", loginDemoUser);
   el.registrationForm.addEventListener("submit", handleRegistration);
+  document.querySelectorAll(".nav-button").forEach((button) => {
+    button.addEventListener("click", () => showView(button.dataset.view));
+  });
   document.querySelectorAll(".segment").forEach((button) => {
     button.addEventListener("click", () => applyLanguage(button.dataset.lang));
   });
@@ -693,7 +867,8 @@ function boot() {
   });
 
   applyLanguage(state.language);
-  showRegistrationModal();
+  showView("menu");
+  showLoginModal();
 }
 
 boot();
