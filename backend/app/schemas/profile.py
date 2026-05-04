@@ -34,6 +34,23 @@ class ProfileWebhookRequest(BaseModel):
     notes: Optional[str] = None
 
 
+class OrderWebhookRequest(BaseModel):
+    email: Optional[str] = None
+    external_id: Optional[str] = None
+    dish_id: Optional[int] = None
+    dish_name: Optional[str] = None
+    restaurant_name: Optional[str] = None
+    quantity: int = Field(default=1, ge=1, le=99)
+    comment: Optional[str] = None
+
+
+class OrderWebhookResponse(BaseModel):
+    event_id: int
+    event_name: str
+    status: str
+    user_id: Optional[int] = None
+
+
 class ProfileResponse(BaseModel):
     user_id: int
     email: str

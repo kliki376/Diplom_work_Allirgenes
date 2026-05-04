@@ -131,7 +131,54 @@ notes=не люблю острое
 }
 ```
 
-## 7. AI widget page
+## 7. Mock order button
+
+For the MVP, the order button does not process payments or delivery. It sends a mock event to FastAPI:
+
+```text
+POST https://<backend-domain>/api/webhooks/tilda/order
+```
+
+JSON payload:
+
+```json
+{
+  "email": "demo@example.com",
+  "external_id": "tilda-member-123",
+  "dish_id": 10,
+  "dish_name": "Tomato Soup",
+  "restaurant_name": "Test Kitchen",
+  "quantity": 1,
+  "comment": "Demo order from Tilda"
+}
+```
+
+Form payload:
+
+```text
+email=demo@example.com
+tilda_member_id=tilda-member-123
+dish_id=10
+dish_name=Tomato Soup
+restaurant_name=Test Kitchen
+quantity=1
+comment=Demo order from Tilda
+```
+
+Successful response:
+
+```json
+{
+  "event_id": 1,
+  "event_name": "mock_order_created",
+  "status": "mock_received",
+  "user_id": 1
+}
+```
+
+If `TILDA_WEBHOOK_SECRET` is enabled, send the same `X-Tilda-Secret` header as for the profile webhook.
+
+## 8. AI widget page
 
 В Tilda создайте отдельную страницу, например `/ai-assistant`.
 
@@ -177,7 +224,7 @@ chainlit run app.py --host 0.0.0.0 --port 8001
 - `/history` - последние поисковые запросы.
 - любой другой текст - семантический поиск.
 
-## 8. Demo flow
+## 9. Demo flow
 
 1. Пользователь регистрируется через Tilda Members.
 2. Открывает страницу профиля в Tilda.
@@ -195,7 +242,7 @@ GET /api/profile/lookup/by-identity?email=<email>
 POST /api/events
 ```
 
-## 9. Что нужно от владельца Tilda
+## 10. Что нужно от владельца Tilda
 
 Нужно будет предоставить:
 

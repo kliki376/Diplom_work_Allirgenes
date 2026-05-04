@@ -8,6 +8,8 @@ from .agents import (
 from .events import ApiMetricsSummary, ProductEventRequest, ProductEventResponse
 from .knowledge import IngestKnowledgeRequest, IngestKnowledgeResponse, KnowledgeItemIn, KnowledgeItemOut
 from .profile import (
+    OrderWebhookRequest,
+    OrderWebhookResponse,
     ProfileResponse,
     ProfileUpsertRequest,
     ProfileWebhookRequest,
@@ -31,6 +33,8 @@ __all__ = [
     "ApiMetricsSummary",
     "IngestKnowledgeRequest",
     "IngestKnowledgeResponse",
+    "OrderWebhookRequest",
+    "OrderWebhookResponse",
     "ProfileUpsertRequest",
     "ProfileWebhookRequest",
     "ProfileResponse",

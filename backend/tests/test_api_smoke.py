@@ -185,6 +185,41 @@ def test_tilda_profile_webhook_accepts_form_payload():
         app.dependency_overrides.clear()
 
 
+def test_tilda_order_webhook_creates_mock_order_event():
+    client, TestingSessionLocal = _client()
+    try:
+        created = client.post(
+            "/api/profile/users",
+            json={"email": "buyer@example.com", "external_id": "buyer-1"},
+        ).json()
+
+        response = client.post(
+            "/api/webhooks/tilda/order",
+            json={
+                "email": "buyer@example.com",
+                "external_id": "buyer-1",
+                "dish_id": 10,
+                "dish_name": "Tomato Soup",
+                "restaurant_name": "Test Kitchen",
+                "quantity": 2,
+                "comment": "Demo order",
+            },
+        )
+
+        assert response.status_code == 201
+        payload = response.json()
+        assert payload["event_name"] == "mock_order_created"
+        assert payload["status"] == "mock_received"
+        assert payload["user_id"] == created["id"]
+
+        with TestingSessionLocal() as db:
+            events = list(db.scalars(select(ProductEvent).where(ProductEvent.event_name == "mock_order_created")).all())
+        assert events[-1].payload_json["dish_name"] == "Tomato Soup"
+        assert events[-1].payload_json["quantity"] == 2
+    finally:
+        app.dependency_overrides.clear()
+
+
 def test_recommendations_exclude_unsafe_dishes():
     client, TestingSessionLocal = _client()
     try:
