@@ -30,11 +30,11 @@ def _rewrite_query_safely(query: str, user: User) -> str:
 
 
 def _explain_dish_safely(query: str, dish_name: str, allergen_codes: list[str]) -> str:
-    reason = "Блюдо включено после персонализации и строгой фильтрации по аллергенам."
+    reason = "The dish was selected after personalization and strict allergen filtering."
     if allergen_codes:
-        reason += f" В карточке отмечены аллергены: {', '.join(allergen_codes)}."
+        reason += f" Marked allergens: {', '.join(allergen_codes)}."
     else:
-        reason += " Явных аллергенов в карточке не отмечено; при высокой чувствительности состав стоит уточнить."
+        reason += " No explicit allergens are marked; sensitive users should confirm the ingredient list."
 
     try:
         explanation = get_agent_hub().explain_recommendation(
@@ -46,6 +46,40 @@ def _explain_dish_safely(query: str, dish_name: str, allergen_codes: list[str]) 
     except Exception:
         return reason
     return explanation or reason
+
+
+def _response_warnings(user: User, total: int) -> tuple[list[str], list[str]]:
+    warnings: list[str] = []
+    suggestions: list[str] = []
+
+    profile_is_empty = not user.profile or (
+        not user.profile.allergens and not user.profile.dietary_preferences and not user.profile.notes
+    )
+    if profile_is_empty:
+        warnings.append("PROFILE_INCOMPLETE")
+        suggestions.append("Complete the allergy and diet profile before relying on recommendations.")
+
+    if total == 0:
+        warnings.append("NO_SAFE_RECOMMENDATIONS")
+        suggestions.extend(
+            [
+                "Try adding a food preference in the query.",
+                "Review the profile filters if the menu is too restricted.",
+            ]
+        )
+
+    return warnings, suggestions
+
+
+def _dish_safety_warnings(description: str | None, confidence: float | None) -> list[str]:
+    warnings: list[str] = []
+    if not description:
+        warnings.append("INGREDIENTS_UNAVAILABLE")
+    if confidence is None:
+        warnings.append("ALLERGEN_MARKUP_UNVERIFIED")
+    elif confidence < 0.7:
+        warnings.append("LOW_ALLERGEN_CONFIDENCE")
+    return warnings
 
 
 @router.get("", response_model=RecommendationsResponse)
@@ -88,8 +122,17 @@ def recommendations(
                 allergen_codes=allergen_codes,
                 relevance_score=1.0,
                 explanation_hint=explanation_hint,
+                safety_warnings=_dish_safety_warnings(dish.description, dish.allergen_confidence),
             )
         )
     if items:
         db.commit()
-    return RecommendationsResponse(user_id=user_id, total=len(items), items=items)
+
+    warnings, suggestions = _response_warnings(user, len(items))
+    return RecommendationsResponse(
+        user_id=user_id,
+        total=len(items),
+        items=items,
+        warnings=warnings,
+        suggestions=suggestions,
+    )

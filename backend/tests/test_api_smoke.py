@@ -108,6 +108,8 @@ def test_search_strictly_filters_profile_allergens():
         assert response.status_code == 200
         payload = response.json()
         assert payload["total"] == 0
+        assert "NO_SAFE_MATCHES" in payload["warnings"]
+        assert payload["suggestions"]
 
         with TestingSessionLocal() as db:
             events = list(db.scalars(select(ProductEvent).where(ProductEvent.event_name == "search_executed")).all())
@@ -195,9 +197,11 @@ def test_recommendations_exclude_unsafe_dishes():
         response = client.get(f"/api/recommendations?user_id={created['id']}&limit=10")
 
         assert response.status_code == 200
-        names = [item["dish_name"] for item in response.json()["items"]]
+        payload = response.json()
+        names = [item["dish_name"] for item in payload["items"]]
         assert "Tomato Soup" in names
         assert "Peanut Noodles" not in names
+        assert payload["items"][0]["safety_warnings"]
     finally:
         app.dependency_overrides.clear()
 

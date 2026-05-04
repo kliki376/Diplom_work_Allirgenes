@@ -12,6 +12,7 @@ class DishResult(BaseModel):
     allergen_codes: List[str] = Field(default_factory=list)
     relevance_score: float = 0.0
     explanation_hint: Optional[str] = None
+    safety_warnings: List[str] = Field(default_factory=list)
 
 
 class SearchResponse(BaseModel):
@@ -20,6 +21,8 @@ class SearchResponse(BaseModel):
     normalized_query: Optional[str] = None
     total: int
     items: List[DishResult]
+    warnings: List[str] = Field(default_factory=list)
+    suggestions: List[str] = Field(default_factory=list)
 
 
 class SearchHistoryItem(BaseModel):
@@ -39,3 +42,5 @@ class RecommendationsResponse(BaseModel):
     user_id: int
     total: int
     items: List[DishResult]
+    warnings: List[str] = Field(default_factory=list)
+    suggestions: List[str] = Field(default_factory=list)
