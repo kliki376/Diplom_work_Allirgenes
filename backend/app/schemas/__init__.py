@@ -5,8 +5,10 @@ from .agents import (
     QueryRewriteRequest,
     QueryRewriteResponse,
 )
+from .catalog import CatalogDish, CatalogRestaurant, RestaurantListResponse, RestaurantMenuResponse
 from .events import ApiMetricsSummary, ProductEventRequest, ProductEventResponse
 from .knowledge import IngestKnowledgeRequest, IngestKnowledgeResponse, KnowledgeItemIn, KnowledgeItemOut
+from .orders import OrderCreateRequest, OrderItemIn, OrderItemOut, OrderListResponse, OrderOut
 from .profile import (
     OrderWebhookRequest,
     OrderWebhookResponse,
@@ -43,4 +45,13 @@ __all__ = [
     "SearchHistoryItem",
     "SearchHistoryResponse",
     "RecommendationsResponse",
+    "CatalogDish",
+    "CatalogRestaurant",
+    "RestaurantListResponse",
+    "RestaurantMenuResponse",
+    "OrderCreateRequest",
+    "OrderItemIn",
+    "OrderItemOut",
+    "OrderOut",
+    "OrderListResponse",
 ]

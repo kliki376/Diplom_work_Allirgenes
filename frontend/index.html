@@ -3,212 +3,281 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>SafeBite</title>
+    <title>SafeBite Доставка</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div id="loginModal" class="modal-backdrop open" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-      <form id="loginForm" class="auth-modal">
-        <div class="modal-copy">
-          <p class="eyebrow" data-i18n="loginEyebrow">Добро пожаловать</p>
-          <h2 id="loginTitle" data-i18n="loginTitle">Вход в SafeBite</h2>
-          <p class="muted" data-i18n="loginSubtitle">Войдите, чтобы увидеть меню, отфильтрованное под ваши аллергены.</p>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand" type="button" data-action="home" aria-label="На главную">
+          <span class="brand-mark">SB</span>
+          <span>
+            <strong>SafeBite</strong>
+            <small>доставка без лишнего риска</small>
+          </span>
+        </button>
+
+        <div class="city-pill" aria-label="Город доставки">
+          <span>Москва</span>
+          <strong>25-45 мин</strong>
         </div>
-        <label class="field">
-          <span data-i18n="login">Логин</span>
-          <input id="loginInput" type="text" autocomplete="username" value="anna.safebite" required />
-        </label>
-        <label class="field">
-          <span data-i18n="password">Пароль</span>
-          <input id="loginPassword" type="password" autocomplete="current-password" value="demo12345" required />
-        </label>
-        <p id="authMessage" class="form-message" aria-live="polite"></p>
-        <button class="button primary full" type="submit" data-i18n="signIn">Войти</button>
-        <p class="auth-switch">
-          <span data-i18n="noAccount">Нет аккаунта?</span>
-          <button id="showRegisterBtn" type="button" data-i18n="registerLink">Зарегистрироваться</button>
-        </p>
-      </form>
+
+        <div class="top-actions">
+          <button id="accountBtn" class="text-button" type="button">Профиль</button>
+          <button id="cartBtn" class="cart-button" type="button" aria-label="Открыть корзину">
+            <span>Корзина</span>
+            <strong id="cartCount">0</strong>
+          </button>
+        </div>
+      </header>
+
+      <main class="page">
+        <section id="homeView" class="view">
+          <div class="search-strip">
+            <div>
+              <h1>Рестораны</h1>
+              <p id="profileHint">Войдите и укажите аллергены, чтобы мы подсветили безопасные блюда.</p>
+            </div>
+            <label class="search-field">
+              <span>Поиск</span>
+              <input id="restaurantSearch" type="search" placeholder="Ресторан, кухня или блюдо" />
+            </label>
+          </div>
+
+          <div class="filters-row" aria-label="Быстрые фильтры">
+            <button class="filter-chip active" type="button" data-query="">Все</button>
+            <button class="filter-chip" type="button" data-query="бургер">Бургеры</button>
+            <button class="filter-chip" type="button" data-query="pizza">Пицца</button>
+            <button class="filter-chip" type="button" data-query="sushi">Суши</button>
+            <button class="filter-chip" type="button" data-query="суп">Супы</button>
+            <button class="filter-chip" type="button" data-query="salad">Салаты</button>
+            <button class="filter-chip" type="button" data-query="rice">Рис</button>
+            <button class="filter-chip" type="button" data-query="bakery">Пекарни</button>
+          </div>
+
+          <section id="restaurantGrid" class="restaurant-grid" aria-live="polite"></section>
+        </section>
+
+        <section id="restaurantView" class="view hidden">
+          <button id="backHomeBtn" class="back-button" type="button">← Все рестораны</button>
+          <section id="restaurantHero" class="restaurant-hero"></section>
+
+          <div class="menu-toolbar">
+            <div>
+              <p class="section-label">Меню</p>
+              <h2 id="menuTitle">Блюда</h2>
+            </div>
+            <label class="search-field compact">
+              <span>Поиск блюда</span>
+              <input id="dishSearch" type="search" placeholder="Название или состав" />
+            </label>
+          </div>
+
+          <section id="dishGrid" class="dish-grid" aria-live="polite"></section>
+        </section>
+
+        <section id="profileView" class="view hidden">
+          <button id="backFromProfileBtn" class="back-button" type="button">← Вернуться</button>
+          <div class="profile-hero">
+            <div>
+              <p class="section-label">Аккаунт</p>
+              <h1>Профиль и безопасность</h1>
+              <p id="profilePageHint">Можно тестировать разные аккаунты: поменяйте email и загрузите профиль.</p>
+            </div>
+            <div class="profile-stat">
+              <strong id="profileOrdersCount">0</strong>
+              <span>прошлых заказов</span>
+            </div>
+          </div>
+
+          <div class="profile-layout">
+            <form id="profileForm" class="profile-form profile-panel">
+              <div class="panel-title">
+                <div>
+                  <p class="section-label">Данные</p>
+                  <h2 id="accountTitle">Покупатель</h2>
+                </div>
+                <span id="accountStatus" class="tag warn">не загружен</span>
+              </div>
+              <label class="field">
+                <span>Email</span>
+                <input id="emailInput" type="email" value="demo@example.com" autocomplete="email" required />
+              </label>
+              <label class="field">
+                <span>Имя</span>
+                <input id="nameInput" type="text" value="Анна" autocomplete="name" />
+              </label>
+              <label class="field">
+                <span>Телефон</span>
+                <input id="phoneInput" type="tel" value="+7 999 123-45-67" autocomplete="tel" />
+              </label>
+              <label class="field">
+                <span>Адрес доставки</span>
+                <input id="addressInput" type="text" value="Москва, Тверская 12, кв. 18" autocomplete="street-address" />
+              </label>
+              <div class="profile-actions">
+                <button class="primary-button" type="submit">Сохранить профиль</button>
+                <button id="loadAccountBtn" class="secondary-button" type="button">Загрузить по email</button>
+                <button id="demoLoginBtn" class="secondary-button" type="button">Демо-пользователь</button>
+                <button id="logoutBtn" class="secondary-button" type="button">Выйти</button>
+              </div>
+              <p id="profileMessage" class="message" aria-live="polite"></p>
+            </form>
+
+            <section class="profile-panel allergy-panel">
+              <div class="allergen-head">
+                <div>
+                  <p class="section-label">Безопасность</p>
+                  <h2>Мои аллергены</h2>
+                  <p>Выберите продукты, которые нужно исключать из блюд.</p>
+                </div>
+                <button id="clearAllergensBtn" class="small-button" type="button">Очистить</button>
+              </div>
+              <div id="allergenGrid" class="allergen-grid"></div>
+            </section>
+
+            <section class="profile-panel orders-panel">
+              <div class="panel-title">
+                <div>
+                  <p class="section-label">История</p>
+                  <h2>Прошлые заказы</h2>
+                </div>
+                <button id="clearOrdersBtn" class="small-button" type="button">Очистить</button>
+              </div>
+              <div id="ordersList" class="orders-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
     </div>
 
-    <div id="registrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
-      <form id="registrationForm" class="registration-modal">
-        <div class="modal-copy">
-          <p class="eyebrow" data-i18n="registrationEyebrow">Профиль безопасности</p>
-          <h2 id="registrationTitle" data-i18n="registrationTitle">Создайте аккаунт</h2>
-          <p class="muted" data-i18n="registrationSubtitle">
-            Укажите данные и аллергены, которые нужно исключить из меню.
-          </p>
+    <div id="cartDrawer" class="drawer-backdrop" aria-hidden="true">
+      <aside class="drawer cart-drawer" aria-labelledby="cartTitle">
+        <div class="drawer-head">
+          <div>
+            <p class="section-label">Заказ</p>
+            <h2 id="cartTitle">Корзина</h2>
+          </div>
+          <button class="round-button" type="button" data-close="cart">×</button>
         </div>
-
-        <div class="registration-grid">
-          <label class="field">
-            <span data-i18n="firstName">Имя</span>
-            <input id="regFirstName" type="text" autocomplete="given-name" required />
-          </label>
-          <label class="field">
-            <span data-i18n="lastNameOptional">Фамилия необязательно</span>
-            <input id="regLastName" type="text" autocomplete="family-name" />
-          </label>
-          <label class="field">
-            <span data-i18n="login">Логин</span>
-            <input id="regLogin" type="text" autocomplete="username" required />
-          </label>
-          <label class="field">
-            <span data-i18n="password">Пароль</span>
-            <input id="regPassword" type="password" autocomplete="new-password" required />
-          </label>
+        <div id="cartItems" class="cart-items"></div>
+        <form id="checkoutForm" class="checkout-form">
+          <div class="checkout-card">
+            <p class="section-label">Доставка</p>
+            <label class="field">
+              <span>Адрес</span>
+              <input id="checkoutAddress" type="text" placeholder="Улица, дом, квартира" autocomplete="street-address" required />
+            </label>
+            <div class="checkout-grid">
+              <label class="field">
+                <span>Подъезд</span>
+                <input id="checkoutEntrance" type="text" placeholder="1" />
+              </label>
+              <label class="field">
+                <span>Этаж</span>
+                <input id="checkoutFloor" type="text" placeholder="5" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Комментарий курьеру</span>
+              <input id="checkoutComment" type="text" placeholder="Домофон, ориентир или пожелания" />
+            </label>
+          </div>
+          <div class="checkout-card">
+            <p class="section-label">Получатель</p>
+            <label class="field">
+              <span>Имя</span>
+              <input id="checkoutName" type="text" autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span>Телефон</span>
+              <input id="checkoutPhone" type="tel" autocomplete="tel" required />
+            </label>
+          </div>
+          <div class="checkout-card">
+            <p class="section-label">Оплата</p>
+            <div class="payment-methods" role="radiogroup" aria-label="Способ оплаты">
+              <button class="payment-method active" type="button" data-payment="cash">
+                <span class="payment-icon">₽</span>
+                <strong>Наличными</strong>
+                <small>при получении</small>
+              </button>
+              <button class="payment-method" type="button" data-payment="online">
+                <span class="payment-icon">CARD</span>
+                <strong>Картой онлайн</strong>
+                <small id="onlineCardLabel">карта не добавлена</small>
+              </button>
+              <button class="payment-method" type="button" data-payment="courier_card">
+                <span class="payment-icon">▣</span>
+                <strong>Картой курьеру</strong>
+                <small>терминал с собой</small>
+              </button>
+            </div>
+            <button id="addCardBtn" class="secondary-button full hidden" type="button">Добавить карту</button>
+          </div>
+        </form>
+        <div class="cart-total">
+          <span>Итого</span>
+          <strong id="cartTotal">0 ₽</strong>
         </div>
-
-        <label class="field">
-          <span data-i18n="notificationEmail">Почта для уведомлений</span>
-          <input id="regNotificationEmail" type="text" autocomplete="email" required />
-        </label>
-        <p class="future-note" data-i18n="notificationFuture">
-          Уведомления пока не отправляются. Это поле оставлено для будущей интеграции.
-        </p>
-
-        <div class="field">
-          <span data-i18n="chooseAllergens">Выберите аллергены</span>
-          <div id="registrationAllergenOptions" class="chip-grid modal-chip-grid"></div>
-        </div>
-
-        <div class="modal-actions">
-          <button id="backToLoginBtn" class="button secondary" type="button" data-i18n="backToLogin">Назад ко входу</button>
-          <button class="button primary" type="submit" data-i18n="finishRegistration">Продолжить</button>
-        </div>
-      </form>
+        <button id="checkoutBtn" class="primary-button full" type="button">Оформить заказ</button>
+        <div id="orderSuccess" class="order-success hidden" aria-live="polite"></div>
+      </aside>
     </div>
 
-    <div id="productModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="productTitle">
-      <article class="product-modal">
-        <button id="closeProductBtn" class="close-button" type="button" aria-label="Закрыть">×</button>
-        <div id="productImage" class="product-image"></div>
-        <div class="product-details">
-          <p id="productRestaurant" class="eyebrow">Restaurant</p>
-          <h2 id="productTitle">Dish</h2>
-          <p id="productDescription" class="muted"></p>
-          <div id="productTags" class="tag-row"></div>
-          <p id="productExplanation" class="explanation"></p>
-          <button id="orderBtn" class="button primary full" type="button" disabled data-i18n="createOrder">Оформить mock-заказ</button>
+    <div id="dishModal" class="modal-backdrop" aria-hidden="true">
+      <article class="dish-modal">
+        <button class="round-button close-modal" type="button" data-close="dish">×</button>
+        <div id="modalImage" class="modal-image"></div>
+        <div class="modal-content">
+          <p id="modalRestaurant" class="section-label"></p>
+          <h2 id="modalTitle"></h2>
+          <p id="modalDescription"></p>
+          <div id="modalSafety" class="safety-panel"></div>
+          <div>
+            <h3>Состав и аллергены</h3>
+            <div id="modalAllergens" class="tag-row"></div>
+          </div>
+          <button id="modalAddBtn" class="primary-button full" type="button">Добавить в корзину</button>
         </div>
       </article>
     </div>
 
-    <div class="app-shell">
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark">FS</span>
-          <div>
-            <p class="eyebrow" data-i18n="brandEyebrow">Дипломный MVP</p>
-            <h1 data-i18n="brandTitle">SafeBite</h1>
-          </div>
+    <div id="cardModal" class="modal-backdrop" aria-hidden="true">
+      <article class="card-modal">
+        <button class="round-button close-modal" type="button" data-close="card">×</button>
+        <div class="card-preview">
+          <span>SafeBite Card</span>
+          <strong id="cardPreviewNumber">•••• •••• •••• ••••</strong>
+          <small id="cardPreviewName">CARD HOLDER</small>
         </div>
-        <nav class="main-nav" aria-label="Навигация">
-          <button id="menuViewBtn" class="nav-button active" type="button" data-view="menu" data-i18n="menuButton">Меню</button>
-          <button id="profileViewBtn" class="nav-button" type="button" data-view="profile" data-i18n="profileButton">Ваш профиль</button>
-        </nav>
-        <section class="language-switcher compact-language" aria-label="Язык">
-          <span data-i18n="languageLabel">Язык</span>
-          <div class="segmented" role="group" aria-label="Language selector">
-            <button class="segment" type="button" data-lang="en">EN</button>
-            <button class="segment active" type="button" data-lang="ru">RU</button>
+        <form id="cardForm" class="card-form">
+          <div>
+            <p class="section-label">Карта</p>
+            <h2>Добавить карту</h2>
+            <p class="muted">Данные не проверяются и никуда не отправляются. Это только интерфейс-заглушка.</p>
           </div>
-        </section>
-      </header>
-
-      <main class="main">
-        <section id="menuView" class="view">
-          <section class="hero menu-hero">
-            <div class="hero-copy">
-              <p class="eyebrow" data-i18n="heroEyebrow">Ешьте спокойнее</p>
-              <h2 data-i18n="heroTitle">Меню, отфильтрованное под ваши аллергии</h2>
-              <p data-i18n="heroSubtitle">
-                Мы показываем только блюда, которые прошли фильтрацию по вашему профилю безопасности.
-              </p>
-            </div>
-          </section>
-
-          <section class="toolbar" aria-label="Поиск блюд">
-            <div>
-              <p class="eyebrow" data-i18n="catalogEyebrow">Персональный каталог</p>
-              <h2 data-i18n="searchTitle">Выбор пользователей</h2>
-            </div>
-            <div class="searchbar">
-              <input id="query" type="search" value="легкий суп без арахиса" />
-              <button id="searchBtn" class="button primary" type="button" data-i18n="search">Найти</button>
-              <button id="recommendBtn" class="button secondary" type="button" data-i18n="recommend">Рекомендации</button>
-            </div>
-          </section>
-
-          <section id="noticeArea" class="notice-area" aria-live="polite"></section>
-          <section id="results" class="results product-grid" aria-live="polite"></section>
-        </section>
-
-        <section id="profileView" class="view hidden">
-          <section class="profile-page">
-            <div class="profile-header">
-              <div>
-                <p class="eyebrow" data-i18n="profileEyebrow">Личный кабинет</p>
-                <h2 data-i18n="profileTitle">Ваш профиль</h2>
-              </div>
-              <span id="profileBadge" class="status neutral" data-status-key="empty">пусто</span>
-            </div>
-
-            <div class="profile-layout">
-              <section class="panel profile-card">
-                <button id="openRegistrationBtn" class="button secondary full" type="button" data-i18n="openRegistration">
-                  Изменить данные регистрации
-                </button>
-                <input id="userId" class="technical-control" type="number" min="1" value="1" />
-                <label class="field">
-                  <span>Email</span>
-                  <input id="email" type="email" value="anna@example.com" />
-                </label>
-                <label class="field">
-                  <span data-i18n="fullName">Имя</span>
-                  <input id="fullName" type="text" value="Анна Смирнова" />
-                </label>
-                <label class="field">
-                  <span data-i18n="notes">Заметки</span>
-                  <textarea id="notes" rows="4" data-i18n-placeholder="notesPlaceholder"></textarea>
-                </label>
-                <button id="saveProfileBtn" class="button primary full" type="button" data-i18n="saveProfile">Сохранить профиль</button>
-              </section>
-
-              <section class="panel">
-                <h3 data-i18n="allergens">Аллергены</h3>
-                <div id="allergenOptions" class="chip-grid"></div>
-              </section>
-
-              <section class="panel">
-                <h3 data-i18n="diet">Питание</h3>
-                <div id="dietOptions" class="chip-grid compact-grid"></div>
-              </section>
-
-              <section class="panel">
-                <div class="panel-heading">
-                  <h3 data-i18n="history">История</h3>
-                  <button id="historyBtn" class="icon-button" type="button" data-i18n="refresh">Обновить</button>
-                </div>
-                <div id="historyList" class="history-list muted" data-i18n="noHistoryLoaded">История не загружена.</div>
-              </section>
-            </div>
-          </section>
-        </section>
-      </main>
-
-      <section class="developer-only" aria-hidden="true">
-        <input id="apiUrl" type="url" value="http://localhost:8000" />
-        <span id="healthBadge" class="status neutral" data-status-key="notChecked">не проверено</span>
-        <button id="checkHealthBtn" type="button">check</button>
-        <button id="createUserBtn" type="button">create</button>
-        <button id="loadProfileBtn" type="button">load</button>
-        <div id="selectedWarnings"></div>
-        <h2 id="selectedTitle"></h2>
-        <p id="selectedMeta"></p>
-        <div id="eventLog" data-i18n="ready">Готово.</div>
-      </section>
+          <label class="field">
+            <span>Номер карты</span>
+            <input id="cardNumberInput" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" required />
+          </label>
+          <div class="checkout-grid">
+            <label class="field">
+              <span>Срок</span>
+              <input id="cardExpiryInput" type="text" placeholder="12/29" maxlength="5" required />
+            </label>
+            <label class="field">
+              <span>CVV</span>
+              <input id="cardCvvInput" type="password" inputmode="numeric" placeholder="123" maxlength="3" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Имя на карте</span>
+            <input id="cardNameInput" type="text" placeholder="ANNA IVANOVA" />
+          </label>
+          <button class="primary-button full" type="submit">Сохранить карту</button>
+        </form>
+      </article>
     </div>
 
     <script src="./app.js"></script>

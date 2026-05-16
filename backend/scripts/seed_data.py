@@ -108,6 +108,153 @@ DEMO_RESTAURANTS = [
             },
         ],
     },
+    {
+        "name": "Вкусно и точка",
+        "vendor_type": "fastfood",
+        "dishes": [
+            {
+                "name": "Гранд Бургер",
+                "description": "Говяжья котлета, пшеничная булочка, сыр, салат, фирменный соус",
+                "allergens": ["cereals_gluten", "milk", "mustard", "eggs"],
+            },
+            {
+                "name": "Картофель фри",
+                "description": "Картофель, растительное масло, соль",
+                "allergens": [],
+            },
+            {
+                "name": "Чикен ролл",
+                "description": "Курица, пшеничная тортилья, салат, соус на основе яйца",
+                "allergens": ["cereals_gluten", "eggs", "mustard"],
+            },
+        ],
+    },
+    {
+        "name": "Pizza Napoli",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Пицца Маргарита",
+                "description": "Тесто, томатный соус, моцарелла, базилик",
+                "allergens": ["cereals_gluten", "milk"],
+            },
+            {
+                "name": "Пицца Пепперони",
+                "description": "Тесто, томатный соус, моцарелла, пепперони",
+                "allergens": ["cereals_gluten", "milk"],
+            },
+            {
+                "name": "Салат с рукколой",
+                "description": "Руккола, томаты, оливковое масло, бальзамик",
+                "allergens": ["sulphites"],
+            },
+        ],
+    },
+    {
+        "name": "Хинкали и Вино",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Хинкали с говядиной",
+                "description": "Пшеничное тесто, говядина, кинза, специи",
+                "allergens": ["cereals_gluten"],
+            },
+            {
+                "name": "Овощи на гриле",
+                "description": "Баклажан, перец, кабачок, зелень, оливковое масло",
+                "allergens": [],
+            },
+            {
+                "name": "Сырный хачапури",
+                "description": "Пшеничное тесто, сыр сулугуни, яйцо, сливочное масло",
+                "allergens": ["cereals_gluten", "milk", "eggs"],
+            },
+        ],
+    },
+    {
+        "name": "Домашняя кухня",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Куриный суп с лапшой",
+                "description": "Куриный бульон, лапша, морковь, зелень",
+                "allergens": ["cereals_gluten", "eggs"],
+            },
+            {
+                "name": "Гречка с грибами",
+                "description": "Гречка, шампиньоны, лук, зелень",
+                "allergens": [],
+            },
+            {
+                "name": "Сырники",
+                "description": "Творог, яйцо, пшеничная мука, сметана",
+                "allergens": ["milk", "eggs", "cereals_gluten"],
+            },
+        ],
+    },
+    {
+        "name": "Sushi Time",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Ролл Филадельфия",
+                "description": "Рис, лосось, сливочный сыр, нори",
+                "allergens": ["fish", "milk"],
+            },
+            {
+                "name": "Ролл с авокадо",
+                "description": "Рис, авокадо, нори, кунжут",
+                "allergens": ["sesame"],
+            },
+            {
+                "name": "Мисо суп",
+                "description": "Мисо паста, тофу, водоросли, зеленый лук",
+                "allergens": ["soybeans"],
+            },
+        ],
+    },
+    {
+        "name": "Steak House",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Стейк рибай",
+                "description": "Говядина, соль, перец, сливочное масло с травами",
+                "allergens": ["milk"],
+            },
+            {
+                "name": "Запеченный картофель",
+                "description": "Картофель, оливковое масло, розмарин",
+                "allergens": [],
+            },
+            {
+                "name": "Цезарь с курицей",
+                "description": "Курица, салат романо, сухари, пармезан, соус цезарь",
+                "allergens": ["cereals_gluten", "milk", "eggs", "fish"],
+            },
+        ],
+    },
+    {
+        "name": "Vegan Garden",
+        "vendor_type": "restaurant",
+        "dishes": [
+            {
+                "name": "Боул с нутом",
+                "description": "Нут, киноа, овощи, тахини, лимон",
+                "allergens": ["sesame"],
+            },
+            {
+                "name": "Тыквенный крем-суп",
+                "description": "Тыква, кокосовое молоко, имбирь, семена",
+                "allergens": [],
+            },
+            {
+                "name": "Веган брауни",
+                "description": "Какао, миндаль, финики, овсяная мука",
+                "allergens": ["tree_nuts", "cereals_gluten"],
+            },
+        ],
+    },
 ]
 
 DEMO_USER = {

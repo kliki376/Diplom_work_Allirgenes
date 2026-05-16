@@ -12,6 +12,14 @@ $env:BACKEND_API_URL="http://localhost:8000"
 chainlit run app.py --host 0.0.0.0 --port 8001
 ```
 
+If Chainlit fails with `Invalid value for '-d' / '--debug': 'release'`, clear the inherited `DEBUG` variable before starting it:
+
+```powershell
+$env:DEBUG=""
+$env:BACKEND_API_URL="http://localhost:8000"
+chainlit run app.py --headless --host 127.0.0.1 --port 8001
+```
+
 Если нужно зафиксировать пользователя для демо:
 
 ```powershell

@@ -1,503 +1,195 @@
+const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin;
+
 const ALLERGENS = [
-  ["celery", { en: "Celery", ru: "Сельдерей" }],
-  ["cereals_gluten", { en: "Gluten", ru: "Глютен" }],
-  ["crustaceans", { en: "Crustaceans", ru: "Ракообразные" }],
-  ["eggs", { en: "Eggs", ru: "Яйца" }],
-  ["fish", { en: "Fish", ru: "Рыба" }],
-  ["lupin", { en: "Lupin", ru: "Люпин" }],
-  ["milk", { en: "Milk", ru: "Молоко" }],
-  ["molluscs", { en: "Molluscs", ru: "Моллюски" }],
-  ["mustard", { en: "Mustard", ru: "Горчица" }],
-  ["peanuts", { en: "Peanuts", ru: "Арахис" }],
-  ["sesame", { en: "Sesame", ru: "Кунжут" }],
-  ["soybeans", { en: "Soy", ru: "Соя" }],
-  ["sulphites", { en: "Sulphites", ru: "Сульфиты" }],
-  ["tree_nuts", { en: "Tree nuts", ru: "Орехи" }],
+  ["peanuts", "Арахис", "https://images.unsplash.com/photo-1599599810769-bcde5a160d32?auto=format&fit=crop&w=500&q=80"],
+  ["milk", "Молоко", "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=500&q=80"],
+  ["tree_nuts", "Орехи", "https://images.unsplash.com/photo-1508747703725-719777637510?auto=format&fit=crop&w=500&q=80"],
+  ["eggs", "Яйца", "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=500&q=80"],
+  ["fish", "Рыба", "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=500&q=80"],
+  ["crustaceans", "Ракообразные", "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=500&q=80"],
+  ["cereals_gluten", "Глютен", "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80"],
+  ["soybeans", "Соя", "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=500&q=80"],
+  ["sesame", "Кунжут", "https://images.unsplash.com/photo-1604908812865-596a0f64a9e4?auto=format&fit=crop&w=500&q=80"],
+  ["celery", "Сельдерей", "https://images.unsplash.com/photo-1580391564590-aeca65c5e2d3?auto=format&fit=crop&w=500&q=80"],
+  ["mustard", "Горчица", "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=500&q=80"],
+  ["molluscs", "Моллюски", "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=500&q=80"],
+  ["lupin", "Люпин", "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=500&q=80"],
+  ["sulphites", "Сульфиты", "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=500&q=80"],
 ];
 
-const DIETS = [
-  ["vegan", { en: "Vegan", ru: "Веган" }],
-  ["vegetarian", { en: "Vegetarian", ru: "Вегетарианец" }],
-  ["keto", { en: "Keto", ru: "Кето" }],
-  ["halal", { en: "Halal", ru: "Халяль" }],
-];
+const ALLERGEN_LABELS = Object.fromEntries(ALLERGENS.map(([code, label]) => [code, label]));
 
-const I18N = {
-  en: {
-    brandEyebrow: "Diploma MVP",
-    brandTitle: "Food Safety",
-    languageLabel: "Language",
-    backendTitle: "Backend",
-    apiUrl: "API URL",
-    checkBackend: "Check backend",
-    profileTitle: "Profile",
-    userId: "User ID",
-    load: "Load",
-    fullName: "Full name",
-    allergens: "Allergens",
-    diet: "Diet",
-    notes: "Notes",
-    notesPlaceholder: "Preferences, dislikes, sensitivity notes",
-    createUser: "Create user",
-    saveProfile: "Save profile",
-    catalogEyebrow: "Personalized catalog",
-    searchTitle: "Find safe dishes",
-    search: "Search",
-    recommend: "Recommend",
-    selectedEyebrow: "Selected dish",
-    noDishSelected: "No dish selected",
-    selectedHint: "Choose a dish card to inspect safety details and create a mock order.",
-    createOrder: "Create mock order",
-    history: "History",
-    refresh: "Refresh",
-    noHistoryLoaded: "No history loaded.",
-    eventLog: "Event log",
-    ready: "Ready.",
-    notChecked: "not checked",
-    empty: "empty",
-    healthy: "healthy",
-    degraded: "degraded",
-    offline: "offline",
-    created: "created",
-    loaded: "loaded",
-    noSafeMatches: "No safe matches yet. Try a broader query or adjust profile filters.",
-    ingredientUnavailable: "Ingredient list is unavailable.",
-    noMarkedAllergens: "no marked allergens",
-    explanationUnavailable: "Explanation is unavailable.",
-    safetyNotes: "Safety notes",
-    backendStatus: (status, db) => `Backend ${status}, database ${db}`,
-    healthFailed: (message) => `Health check failed: ${message}`,
-    createdUser: (id) => `Created user #${id}`,
-    createUserFailed: (message) => `Create user failed: ${message}`,
-    loadedProfile: (id) => `Loaded profile #${id}`,
-    loadProfileFailed: (message) => `Load profile failed: ${message}`,
-    savedProfile: (id) => `Saved profile #${id}`,
-    saveProfileFailed: (message) => `Save profile failed: ${message}`,
-    returnedItems: (mode, total) => `${mode === "recommend" ? "Recommendations" : "Search"} returned ${total} items`,
-    modeFailed: (mode, message) => `${mode} failed: ${message}`,
-    itemsReturned: (total) => `${total} items returned. Choose a card to inspect it.`,
-    historyEmpty: "Search history is empty.",
-    historyItem: (query, count) => `${query} - ${count} results`,
-    historyFailed: (message) => `History failed: ${message}`,
-    mockOrderCreated: (id, dish) => `Mock order #${id} created for ${dish}`,
-    mockOrderFailed: (message) => `Mock order failed: ${message}`,
-    orderComment: "Created from static frontend demo",
-    defaultQuery: "light soup without peanuts",
-    defaultNotes: "Demo profile: avoid peanuts and milk.",
-  },
-  ru: {
-    brandEyebrow: "Дипломный MVP",
-    brandTitle: "Безопасная еда",
-    languageLabel: "Язык",
-    backendTitle: "Backend",
-    apiUrl: "API URL",
-    checkBackend: "Проверить backend",
-    profileTitle: "Профиль",
-    userId: "ID пользователя",
-    load: "Загрузить",
-    fullName: "Имя",
-    allergens: "Аллергены",
-    diet: "Питание",
-    notes: "Заметки",
-    notesPlaceholder: "Предпочтения, нелюбимые продукты, чувствительность",
-    createUser: "Создать",
-    saveProfile: "Сохранить",
-    catalogEyebrow: "Персональный каталог",
-    searchTitle: "Найти безопасные блюда",
-    search: "Поиск",
-    recommend: "Рекомендовать",
-    selectedEyebrow: "Выбранное блюдо",
-    noDishSelected: "Блюдо не выбрано",
-    selectedHint: "Выберите карточку блюда, чтобы посмотреть безопасность и создать mock-заказ.",
-    createOrder: "Создать mock-заказ",
-    history: "История",
-    refresh: "Обновить",
-    noHistoryLoaded: "История не загружена.",
-    eventLog: "Журнал событий",
-    ready: "Готово.",
-    notChecked: "не проверено",
-    empty: "пусто",
-    healthy: "здоров",
-    degraded: "частично",
-    offline: "offline",
-    created: "создан",
-    loaded: "загружен",
-    noSafeMatches: "Безопасные совпадения не найдены. Расширьте запрос или измените фильтры профиля.",
-    ingredientUnavailable: "Состав недоступен.",
-    noMarkedAllergens: "нет отмеченных аллергенов",
-    explanationUnavailable: "Объяснение недоступно.",
-    safetyNotes: "Предупреждения",
-    backendStatus: (status, db) => `Backend: ${status}, база данных: ${db}`,
-    healthFailed: (message) => `Проверка backend не удалась: ${message}`,
-    createdUser: (id) => `Создан пользователь #${id}`,
-    createUserFailed: (message) => `Не удалось создать пользователя: ${message}`,
-    loadedProfile: (id) => `Загружен профиль #${id}`,
-    loadProfileFailed: (message) => `Не удалось загрузить профиль: ${message}`,
-    savedProfile: (id) => `Сохранен профиль #${id}`,
-    saveProfileFailed: (message) => `Не удалось сохранить профиль: ${message}`,
-    returnedItems: (mode, total) => `${mode === "recommend" ? "Рекомендации" : "Поиск"}: ${total} блюд`,
-    modeFailed: (mode, message) => `${mode === "recommend" ? "Рекомендации" : "Поиск"} не выполнен: ${message}`,
-    itemsReturned: (total) => `Найдено блюд: ${total}. Выберите карточку для деталей.`,
-    historyEmpty: "История поиска пуста.",
-    historyItem: (query, count) => `${query} - результатов: ${count}`,
-    historyFailed: (message) => `Не удалось загрузить историю: ${message}`,
-    mockOrderCreated: (id, dish) => `Mock-заказ #${id} создан для ${dish}`,
-    mockOrderFailed: (message) => `Не удалось создать mock-заказ: ${message}`,
-    orderComment: "Создано из статического frontend demo",
-    defaultQuery: "легкий суп без арахиса",
-    defaultNotes: "Демо-профиль: избегать арахиса и молока.",
-  },
+const RESTAURANT_IMAGES = {
+  "Green Bowl": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1000&q=80",
+  "Asian Street": "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=1000&q=80",
+  "Nordic Fish": "https://images.unsplash.com/photo-1501595091296-3aa970afb3ff?auto=format&fit=crop&w=1000&q=80",
+  "Bakery Lab": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1000&q=80",
+  "Вкусно и точка": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=80",
+  "Pizza Napoli": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=80",
+  "Хинкали и Вино": "https://images.unsplash.com/photo-1573821663912-569905455b1c?auto=format&fit=crop&w=1000&q=80",
+  "Домашняя кухня": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80",
+  "Sushi Time": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1000&q=80",
+  "Steak House": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=1000&q=80",
+  "Vegan Garden": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80",
 };
 
-Object.assign(I18N.en, {
-  brandTitle: "SafeBite",
-  backendTitle: "Connection",
-  heroEyebrow: "Eat with confidence",
-  heroTitle: "Your menu, filtered for your allergies",
-  heroSubtitle:
-    "Build a safety profile once, then search dishes with allergen filtering, explanations, and quick ordering.",
-  heroMetricAllergens: "EU allergens",
-  heroMetricExplain: "clear explanations",
-  heroMetricPayments: "real payments in MVP",
-  registrationEyebrow: "Personal safety profile",
-  registrationTitle: "Create your account",
-  registrationSubtitle: "Tell us who you are and which allergens must be excluded before you search the menu.",
-  firstName: "First name",
-  lastNameOptional: "Last name optional",
-  login: "Login",
-  password: "Password",
-  notificationEmail: "Email for notifications",
-  notificationFuture: "Notifications are not sent yet. This field is saved as a future integration point.",
-  chooseAllergens: "Choose allergens",
-  useDemo: "Use demo profile",
-  finishRegistration: "Continue",
-  openRegistration: "Open registration",
-  registrationFailed: (message) => `Registration failed: ${message}`,
-  registrationComplete: (id) => `Registration complete. User #${id} is ready.`,
-  demoProfileReady: "Demo profile is ready.",
-  registrationNotes: (email, login) =>
-    `Notification email (future): ${email}. Login: ${login}. Password is not stored in this demo frontend.`,
-});
+const DISH_IMAGES = {
+  "Tomato Basil Soup": "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+  "Quinoa Avocado Bowl": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+  "Sesame Tofu Salad": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80",
+  "Peanut Noodles": "https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=800&q=80",
+  "Shrimp Rice Bowl": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=800&q=80",
+  "Chicken Rice Soup": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80",
+  "Grilled Salmon": "https://images.unsplash.com/photo-1485921325833-c519f76c4927?auto=format&fit=crop&w=800&q=80",
+  "Creamy Cod Chowder": "https://images.unsplash.com/photo-1604152135912-04a022e23696?auto=format&fit=crop&w=800&q=80",
+  "Buckwheat Mushroom Plate": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+  "Almond Croissant": "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80",
+  "Berry Oat Cup": "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=800&q=80",
+  "Гранд Бургер": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80",
+  "Картофель фри": "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=800&q=80",
+  "Чикен ролл": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80",
+  "Пицца Маргарита": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80",
+  "Пицца Пепперони": "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80",
+  "Хинкали с говядиной": "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80",
+  "Овощи на гриле": "https://images.unsplash.com/photo-1543352634-a1c51d9f1fa7?auto=format&fit=crop&w=800&q=80",
+  "Куриный суп с лапшой": "https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=800&q=80",
+  "Ролл Филадельфия": "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=800&q=80",
+  "Стейк рибай": "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80",
+  "Боул с нутом": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80",
+};
 
-Object.assign(I18N.ru, {
-  brandTitle: "SafeBite",
-  backendTitle: "Подключение",
-  heroEyebrow: "Ешьте спокойнее",
-  heroTitle: "Меню, отфильтрованное под ваши аллергии",
-  heroSubtitle:
-    "Заполните профиль безопасности один раз, а затем ищите блюда с фильтрацией аллергенов, объяснениями и быстрым заказом.",
-  heroMetricAllergens: "аллергенов ЕС",
-  heroMetricExplain: "понятные объяснения",
-  heroMetricPayments: "реальных платежей в MVP",
-  registrationEyebrow: "Персональный профиль безопасности",
-  registrationTitle: "Создайте аккаунт",
-  registrationSubtitle: "Расскажите, кто вы, и какие аллергены нужно исключить до поиска блюд.",
-  firstName: "Имя",
-  lastNameOptional: "Фамилия необязательно",
-  login: "Логин",
-  password: "Пароль",
-  notificationEmail: "Почта для уведомлений",
-  notificationFuture: "Уведомления пока не отправляются. Поле сохраняется как задел для будущей интеграции.",
-  chooseAllergens: "Выберите аллергены",
-  useDemo: "Демо-профиль",
-  finishRegistration: "Продолжить",
-  openRegistration: "Открыть регистрацию",
-  registrationFailed: (message) => `Регистрация не удалась: ${message}`,
-  registrationComplete: (id) => `Регистрация завершена. Пользователь #${id} готов.`,
-  demoProfileReady: "Демо-профиль готов.",
-  registrationNotes: (email, login) =>
-    `Почта для уведомлений (будущая функция): ${email}. Логин: ${login}. Пароль не сохраняется в этом demo-frontend.`,
-});
-
-Object.assign(I18N.en, {
-  loginEyebrow: "Welcome back",
-  loginTitle: "Sign in to SafeBite",
-  loginSubtitle: "Sign in to see a menu filtered for your allergens.",
-  signIn: "Sign in",
-  noAccount: "No account?",
-  registerLink: "Create one",
-  backToLogin: "Back to sign in",
-  menuButton: "Menu",
-  profileButton: "Your profile",
-  profileEyebrow: "Personal area",
-  loginError: "Could not sign in. Check that backend is running on localhost:8000, or try again.",
-  loginProgress: "Signing in...",
-});
-
-Object.assign(I18N.ru, {
-  loginEyebrow: "Добро пожаловать",
-  loginTitle: "Вход в SafeBite",
-  loginSubtitle: "Войдите, чтобы увидеть меню, отфильтрованное под ваши аллергены.",
-  signIn: "Войти",
-  noAccount: "Нет аккаунта?",
-  registerLink: "Зарегистрироваться",
-  backToLogin: "Назад ко входу",
-  menuButton: "Меню",
-  profileButton: "Ваш профиль",
-  profileEyebrow: "Личный кабинет",
-  loginError: "Не удалось войти. Проверьте, что backend запущен на localhost:8000, или попробуйте еще раз.",
-  loginProgress: "Входим...",
-});
+const PAYMENT_LABELS = {
+  cash: "Наличными при получении",
+  online: "Картой онлайн",
+  courier_card: "Картой курьеру",
+};
 
 const state = {
-  language: "ru",
+  activeView: "home",
+  previousView: "home",
+  user: null,
+  profile: null,
+  delivery: {
+    phone: "+7 999 123-45-67",
+    address: "Москва, Тверская 12, кв. 18",
+  },
+  card: null,
+  paymentMethod: "cash",
+  restaurants: [],
+  currentRestaurant: null,
+  dishes: [],
   selectedDish: null,
-  selectedCard: null,
-  lastPayload: null,
-  lastProfile: null,
-  activeView: "menu",
+  cart: [],
+  orders: [],
 };
 
 const el = {
-  apiUrl: document.querySelector("#apiUrl"),
-  healthBadge: document.querySelector("#healthBadge"),
-  profileBadge: document.querySelector("#profileBadge"),
-  userId: document.querySelector("#userId"),
-  email: document.querySelector("#email"),
-  fullName: document.querySelector("#fullName"),
-  notes: document.querySelector("#notes"),
-  query: document.querySelector("#query"),
-  allergenOptions: document.querySelector("#allergenOptions"),
-  dietOptions: document.querySelector("#dietOptions"),
-  noticeArea: document.querySelector("#noticeArea"),
-  results: document.querySelector("#results"),
-  selectedTitle: document.querySelector("#selectedTitle"),
-  selectedMeta: document.querySelector("#selectedMeta"),
-  selectedWarnings: document.querySelector("#selectedWarnings"),
-  orderBtn: document.querySelector("#orderBtn"),
-  historyList: document.querySelector("#historyList"),
-  eventLog: document.querySelector("#eventLog"),
-  loginModal: document.querySelector("#loginModal"),
-  loginForm: document.querySelector("#loginForm"),
-  loginInput: document.querySelector("#loginInput"),
-  loginPassword: document.querySelector("#loginPassword"),
-  authMessage: document.querySelector("#authMessage"),
-  registrationModal: document.querySelector("#registrationModal"),
-  registrationForm: document.querySelector("#registrationForm"),
-  regFirstName: document.querySelector("#regFirstName"),
-  regLastName: document.querySelector("#regLastName"),
-  regLogin: document.querySelector("#regLogin"),
-  regPassword: document.querySelector("#regPassword"),
-  regNotificationEmail: document.querySelector("#regNotificationEmail"),
-  registrationAllergenOptions: document.querySelector("#registrationAllergenOptions"),
-  productModal: document.querySelector("#productModal"),
-  productImage: document.querySelector("#productImage"),
-  productRestaurant: document.querySelector("#productRestaurant"),
-  productTitle: document.querySelector("#productTitle"),
-  productDescription: document.querySelector("#productDescription"),
-  productTags: document.querySelector("#productTags"),
-  productExplanation: document.querySelector("#productExplanation"),
-  menuView: document.querySelector("#menuView"),
+  homeView: document.querySelector("#homeView"),
+  restaurantView: document.querySelector("#restaurantView"),
   profileView: document.querySelector("#profileView"),
+  restaurantGrid: document.querySelector("#restaurantGrid"),
+  restaurantSearch: document.querySelector("#restaurantSearch"),
+  backHomeBtn: document.querySelector("#backHomeBtn"),
+  backFromProfileBtn: document.querySelector("#backFromProfileBtn"),
+  restaurantHero: document.querySelector("#restaurantHero"),
+  menuTitle: document.querySelector("#menuTitle"),
+  dishSearch: document.querySelector("#dishSearch"),
+  dishGrid: document.querySelector("#dishGrid"),
+  accountBtn: document.querySelector("#accountBtn"),
+  accountStatus: document.querySelector("#accountStatus"),
+  profileOrdersCount: document.querySelector("#profileOrdersCount"),
+  profilePageHint: document.querySelector("#profilePageHint"),
+  cartBtn: document.querySelector("#cartBtn"),
+  cartCount: document.querySelector("#cartCount"),
+  cartDrawer: document.querySelector("#cartDrawer"),
+  profileForm: document.querySelector("#profileForm"),
+  emailInput: document.querySelector("#emailInput"),
+  nameInput: document.querySelector("#nameInput"),
+  phoneInput: document.querySelector("#phoneInput"),
+  addressInput: document.querySelector("#addressInput"),
+  loadAccountBtn: document.querySelector("#loadAccountBtn"),
+  logoutBtn: document.querySelector("#logoutBtn"),
+  allergenGrid: document.querySelector("#allergenGrid"),
+  clearAllergensBtn: document.querySelector("#clearAllergensBtn"),
+  clearOrdersBtn: document.querySelector("#clearOrdersBtn"),
+  demoLoginBtn: document.querySelector("#demoLoginBtn"),
+  profileMessage: document.querySelector("#profileMessage"),
+  profileHint: document.querySelector("#profileHint"),
+  ordersList: document.querySelector("#ordersList"),
+  cartItems: document.querySelector("#cartItems"),
+  cartTotal: document.querySelector("#cartTotal"),
+  checkoutForm: document.querySelector("#checkoutForm"),
+  checkoutAddress: document.querySelector("#checkoutAddress"),
+  checkoutEntrance: document.querySelector("#checkoutEntrance"),
+  checkoutFloor: document.querySelector("#checkoutFloor"),
+  checkoutComment: document.querySelector("#checkoutComment"),
+  checkoutName: document.querySelector("#checkoutName"),
+  checkoutPhone: document.querySelector("#checkoutPhone"),
+  checkoutBtn: document.querySelector("#checkoutBtn"),
+  orderSuccess: document.querySelector("#orderSuccess"),
+  addCardBtn: document.querySelector("#addCardBtn"),
+  onlineCardLabel: document.querySelector("#onlineCardLabel"),
+  dishModal: document.querySelector("#dishModal"),
+  modalImage: document.querySelector("#modalImage"),
+  modalRestaurant: document.querySelector("#modalRestaurant"),
+  modalTitle: document.querySelector("#modalTitle"),
+  modalDescription: document.querySelector("#modalDescription"),
+  modalSafety: document.querySelector("#modalSafety"),
+  modalAllergens: document.querySelector("#modalAllergens"),
+  modalAddBtn: document.querySelector("#modalAddBtn"),
+  cardModal: document.querySelector("#cardModal"),
+  cardForm: document.querySelector("#cardForm"),
+  cardNumberInput: document.querySelector("#cardNumberInput"),
+  cardExpiryInput: document.querySelector("#cardExpiryInput"),
+  cardCvvInput: document.querySelector("#cardCvvInput"),
+  cardNameInput: document.querySelector("#cardNameInput"),
+  cardPreviewNumber: document.querySelector("#cardPreviewNumber"),
+  cardPreviewName: document.querySelector("#cardPreviewName"),
 };
 
-function t(key, ...args) {
-  const value = I18N[state.language][key] ?? I18N.en[key] ?? key;
-  return typeof value === "function" ? value(...args) : value;
+function storageEmail() {
+  return (el.emailInput.value.trim() || state.user?.email || "guest").toLowerCase();
 }
 
-function apiBase() {
-  return el.apiUrl.value.trim().replace(/\/$/, "");
+function ordersKey(email = storageEmail()) {
+  return `safeBiteOrders:${email}`;
 }
 
-function logEvent(message, type = "info") {
-  const item = document.createElement("div");
-  item.className = "log-item";
-  item.textContent = `${new Date().toLocaleTimeString()} - ${message}`;
-  el.eventLog.classList.remove("muted");
-  if (el.eventLog.dataset.i18n) {
-    el.eventLog.textContent = "";
-    delete el.eventLog.dataset.i18n;
-  }
-  el.eventLog.prepend(item);
-  if (type === "error") {
-    item.style.borderColor = "rgba(165, 61, 61, 0.35)";
-  }
+function deliveryKey(email = storageEmail()) {
+  return `safeBiteDelivery:${email}`;
 }
 
-function setStatus(node, key, kind) {
-  node.dataset.statusKey = key;
-  node.textContent = t(key);
-  node.className = `status ${kind}`;
+function cardKey(email = storageEmail()) {
+  return `safeBiteCard:${email}`;
+}
+
+function moneyForDish(dish) {
+  return 280 + (dish.id % 7) * 45;
+}
+
+function restaurantImage(name) {
+  return RESTAURANT_IMAGES[name] || "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80";
+}
+
+function dishImage(name) {
+  return DISH_IMAGES[name] || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80";
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${apiBase()}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
+  const response = await fetch(`${API_BASE}${path}`, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
     ...options,
   });
-
   const text = await response.text();
-  const payload = text ? JSON.parse(text) : {};
+  const payload = text ? JSON.parse(text) : null;
   if (!response.ok) {
-    const detail = payload.detail || response.statusText;
-    throw new Error(Array.isArray(detail) ? JSON.stringify(detail) : detail);
+    throw new Error(payload?.detail || response.statusText);
   }
   return payload;
 }
 
-function renderChips(container, items, name) {
-  const checked = getChecked(name);
-  container.innerHTML = "";
-  items.forEach(([code, labels]) => {
-    const chip = document.createElement("label");
-    chip.className = "chip";
-    chip.innerHTML = `<input type="checkbox" name="${name}" value="${code}" />${labels[state.language]}`;
-    container.appendChild(chip);
-  });
-  setChecked(name, checked);
-}
-
-function getChecked(name) {
-  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((item) => item.value);
-}
-
-function setChecked(name, values) {
-  const selected = new Set(values || []);
-  document.querySelectorAll(`input[name="${name}"]`).forEach((item) => {
-    item.checked = selected.has(item.value);
-  });
-}
-
-function renderNotices(payload) {
-  const warnings = payload.warnings || [];
-  const suggestions = payload.suggestions || [];
-  el.noticeArea.innerHTML = "";
-
-  if (!warnings.length && !suggestions.length) {
-    return;
-  }
-
-  const box = document.createElement("div");
-  box.className = "notice";
-  const warningLine = warnings.length ? `<strong>${t("safetyNotes")}: ${warnings.join(", ")}</strong>` : "";
-  const suggestionLines = suggestions.map((item) => `<div>${escapeHtml(item)}</div>`).join("");
-  box.innerHTML = [warningLine, suggestionLines].filter(Boolean).join("<br />");
-  el.noticeArea.appendChild(box);
-}
-
-function renderResults(payload) {
-  state.lastPayload = payload;
-  renderNotices(payload);
-  el.results.innerHTML = "";
-
-  if (!payload.items || payload.items.length === 0) {
-    el.results.innerHTML = `<div class="empty">${t("noSafeMatches")}</div>`;
-    return;
-  }
-
-  payload.items.forEach((dish) => {
-    const card = document.createElement("article");
-    card.className = "dish-card product-card";
-    card.tabIndex = 0;
-    card.innerHTML = `
-      <div class="dish-image" style="background-image: url('${foodImageDataUri(dish)}')"></div>
-      <div class="dish-title">
-        <h3>${escapeHtml(dish.dish_name)}</h3>
-        <button class="add-button" type="button" aria-label="Открыть карточку">+</button>
-      </div>
-      <p class="muted">${escapeHtml(dish.restaurant_name)}</p>
-      <p class="description">${escapeHtml(shortText(dish.description || t("ingredientUnavailable"), 78))}</p>
-      <div class="tag-row">
-        ${renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"))}
-        ${renderTags(dish.safety_warnings, "warning")}
-      </div>
-    `;
-    card.addEventListener("click", () => openProductCard(dish, card));
-    card.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        openProductCard(dish, card);
-      }
-    });
-    el.results.appendChild(card);
-
-    if (state.selectedDish && state.selectedDish.dish_id === dish.dish_id) {
-      selectDish(dish, card);
-    }
-  });
-}
-
-function shortText(value, limit) {
-  const text = String(value);
-  return text.length > limit ? `${text.slice(0, limit - 1)}…` : text;
-}
-
-function foodImageDataUri(dish) {
-  const name = dish.dish_name || "Dish";
-  const palette = [
-    ["#f06f3c", "#ffeaa3", "#17705b"],
-    ["#b6426d", "#fff0d7", "#20a073"],
-    ["#17705b", "#dff6df", "#f06f3c"],
-    ["#a86c1d", "#fff6e8", "#b6426d"],
-  ][dish.dish_id % 4];
-  const initials = name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
-      <rect width="640" height="420" rx="36" fill="${palette[1]}"/>
-      <circle cx="500" cy="82" r="86" fill="${palette[2]}" opacity=".2"/>
-      <circle cx="132" cy="346" r="104" fill="${palette[0]}" opacity=".18"/>
-      <ellipse cx="320" cy="245" rx="188" ry="56" fill="#ffffff" opacity=".92"/>
-      <ellipse cx="320" cy="226" rx="150" ry="48" fill="${palette[0]}"/>
-      <path d="M178 214c22-72 262-72 284 0 6 18-18 36-58 42-52 8-116 8-168 0-40-6-64-24-58-42Z" fill="#f4b45f"/>
-      <path d="M204 230c62 28 170 28 232 0" fill="none" stroke="#fff6e8" stroke-width="14" stroke-linecap="round"/>
-      <circle cx="248" cy="202" r="7" fill="#6f3a1f"/>
-      <circle cx="320" cy="194" r="7" fill="#6f3a1f"/>
-      <circle cx="392" cy="202" r="7" fill="#6f3a1f"/>
-      <text x="320" y="332" text-anchor="middle" font-family="Inter, Arial" font-size="58" font-weight="800" fill="${palette[2]}">${initials}</text>
-    </svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
-
-function renderTags(values, kind, emptyLabel = "") {
-  const items = values && values.length ? values : emptyLabel ? [emptyLabel] : [];
-  return items.map((value) => `<span class="tag ${kind}">${escapeHtml(value)}</span>`).join("");
-}
-
-function selectDish(dish, card) {
-  state.selectedDish = dish;
-  state.selectedCard = card;
-  document.querySelectorAll(".dish-card").forEach((item) => item.classList.remove("selected"));
-  if (card) {
-    card.classList.add("selected");
-  }
-  el.selectedTitle.textContent = dish.dish_name;
-  el.selectedMeta.textContent = `${dish.restaurant_name} - ${dish.description || t("ingredientUnavailable")}`;
-  el.selectedWarnings.innerHTML = renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens"));
-  if (dish.safety_warnings && dish.safety_warnings.length) {
-    el.selectedWarnings.innerHTML += renderTags(dish.safety_warnings, "warning");
-  }
-  el.orderBtn.disabled = false;
-}
-
-function openProductCard(dish, card) {
-  selectDish(dish, card);
-  el.productImage.style.backgroundImage = `url('${foodImageDataUri(dish)}')`;
-  el.productRestaurant.textContent = dish.restaurant_name;
-  el.productTitle.textContent = dish.dish_name;
-  el.productDescription.textContent = dish.description || t("ingredientUnavailable");
-  el.productTags.innerHTML =
-    renderTags(dish.allergen_codes, "danger", t("noMarkedAllergens")) +
-    renderTags(dish.safety_warnings, "warning");
-  el.productExplanation.textContent = dish.explanation_hint || t("explanationUnavailable");
-  el.productModal.classList.add("open");
-  document.body.classList.add("modal-open");
-}
-
-function closeProductCard() {
-  el.productModal.classList.remove("open");
-  document.body.classList.remove("modal-open");
-}
-
 function escapeHtml(value) {
-  return String(value)
+  return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -505,390 +197,743 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-async function checkHealth() {
-  try {
-    const payload = await request("/health");
-    const ok = payload.status === "healthy";
-    setStatus(el.healthBadge, ok ? "healthy" : "degraded", ok ? "ok" : "bad");
-    logEvent(t("backendStatus", payload.status, payload.database));
-  } catch (error) {
-    setStatus(el.healthBadge, "offline", "bad");
-    logEvent(t("healthFailed", error.message), "error");
-  }
+function selectedAllergens() {
+  return Array.from(document.querySelectorAll('input[name="allergens"]:checked')).map((input) => input.value);
 }
 
-async function createUser() {
-  try {
-    const payload = await request("/api/profile/users", {
-      method: "POST",
-      body: JSON.stringify({
-        email: el.email.value.trim(),
-        full_name: el.fullName.value.trim() || null,
-        external_id: `frontend-${Date.now()}`,
-      }),
-    });
-    el.userId.value = payload.id;
-    setStatus(el.profileBadge, "created", "ok");
-    logEvent(t("createdUser", payload.id));
-  } catch (error) {
-    logEvent(t("createUserFailed", error.message), "error");
-  }
-}
-
-async function loadProfile() {
-  try {
-    const payload = await request(`/api/profile/${el.userId.value}`);
-    applyProfile(payload);
-    logEvent(t("loadedProfile", payload.user_id));
-  } catch (error) {
-    logEvent(t("loadProfileFailed", error.message), "error");
-  }
-}
-
-async function saveProfile() {
-  try {
-    const userId = el.userId.value;
-    const payload = await request(`/api/profile/${userId}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        allergen_codes: getChecked("allergens"),
-        dietary_preference_codes: getChecked("diets"),
-        notes: el.notes.value.trim() || null,
-      }),
-    });
-    applyProfile(payload);
-    logEvent(t("savedProfile", payload.user_id));
-  } catch (error) {
-    logEvent(t("saveProfileFailed", error.message), "error");
-  }
-}
-
-function applyProfile(payload) {
-  state.lastProfile = payload;
-  el.userId.value = payload.user_id;
-  el.email.value = payload.email || el.email.value;
-  el.fullName.value = payload.full_name || "";
-  el.notes.value = payload.notes || "";
-  setChecked("allergens", payload.allergen_codes);
-  setChecked("diets", payload.dietary_preference_codes);
-  setStatus(el.profileBadge, "loaded", "ok");
-}
-
-function showRegistrationModal() {
-  el.loginModal.classList.remove("open");
-  el.registrationModal.classList.add("open");
-  document.body.classList.add("modal-open");
-  window.setTimeout(() => el.regFirstName.focus(), 0);
-}
-
-function hideRegistrationModal() {
-  el.registrationModal.classList.remove("open");
-  document.body.classList.remove("modal-open");
-}
-
-function showLoginModal() {
-  el.registrationModal.classList.remove("open");
-  el.loginModal.classList.add("open");
-  el.authMessage.textContent = "";
-  el.authMessage.classList.remove("ok");
-  document.body.classList.add("modal-open");
-  window.setTimeout(() => el.loginInput.focus(), 0);
-}
-
-function hideLoginModal() {
-  el.loginModal.classList.remove("open");
-  document.body.classList.remove("modal-open");
-}
-
-function showView(viewName) {
-  state.activeView = viewName;
-  el.menuView.classList.toggle("hidden", viewName !== "menu");
-  el.profileView.classList.toggle("hidden", viewName !== "profile");
-  document.querySelectorAll(".nav-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.view === viewName);
+function setSelectedAllergens(codes) {
+  const selected = new Set(codes || []);
+  document.querySelectorAll('input[name="allergens"]').forEach((input) => {
+    input.checked = selected.has(input.value);
   });
 }
 
-async function loginDemoUser(event) {
-  event.preventDefault();
-  const login = el.loginInput.value.trim() || "anna.safebite";
-  const email = login.includes("@") ? login : "anna@example.com";
-  el.authMessage.textContent = t("loginProgress");
-  el.authMessage.classList.add("ok");
-  try {
-    const user = await findOrCreateRegisteredUser({
-      notificationEmail: email,
-      fullName: "Анна Смирнова",
-      login,
-    });
-    el.userId.value = user.id;
-    el.email.value = email;
-    el.fullName.value = user.full_name || "Анна Смирнова";
-    el.notes.value = t("registrationNotes", email, login);
-    setChecked("allergens", ["peanuts", "milk"]);
-    setChecked("diets", ["vegetarian"]);
-
-    const profile = await request(`/api/profile/${user.id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        allergen_codes: ["peanuts", "milk"],
-        dietary_preference_codes: ["vegetarian"],
-        notes: el.notes.value,
-      }),
-    });
-    applyProfile(profile);
-    hideLoginModal();
-    el.authMessage.textContent = "";
-    el.authMessage.classList.remove("ok");
-    logEvent(t("demoProfileReady"));
-    await runSearch("recommend");
-  } catch (error) {
-    el.authMessage.textContent = `${t("loginError")} ${error.message}`;
-    el.authMessage.classList.remove("ok");
-    logEvent(t("loadProfileFailed", error.message), "error");
-  }
+function renderAllergenCards() {
+  el.allergenGrid.innerHTML = ALLERGENS.map(
+    ([code, label, image]) => `
+      <label class="allergen-card" style="background-image: url('${image}')">
+        <input type="checkbox" name="allergens" value="${code}" />
+        <span>${label}</span>
+      </label>
+    `,
+  ).join("");
 }
 
-async function findOrCreateRegisteredUser(payload) {
+function loadSavedDelivery(email = storageEmail()) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(deliveryKey(email)) || "null");
+    if (saved && typeof saved === "object") {
+      state.delivery = { ...state.delivery, ...saved };
+    }
+  } catch {
+    localStorage.removeItem(deliveryKey(email));
+  }
+  el.phoneInput.value = state.delivery.phone;
+  el.addressInput.value = state.delivery.address;
+  syncCheckoutFields();
+}
+
+function saveDelivery(email = storageEmail()) {
+  state.delivery = {
+    phone: el.phoneInput.value.trim(),
+    address: el.addressInput.value.trim(),
+  };
+  localStorage.setItem(deliveryKey(email), JSON.stringify(state.delivery));
+}
+
+function loadSavedCard(email = storageEmail()) {
+  try {
+    state.card = JSON.parse(localStorage.getItem(cardKey(email)) || "null");
+  } catch {
+    localStorage.removeItem(cardKey(email));
+    state.card = null;
+  }
+  renderPaymentState();
+}
+
+function saveCard(email = storageEmail()) {
+  if (state.card) {
+    localStorage.setItem(cardKey(email), JSON.stringify(state.card));
+  }
+  renderPaymentState();
+}
+
+async function loadOrders() {
+  if (!state.profile) {
+    state.orders = [];
+    renderOrders();
+    return;
+  }
+  const payload = await request(`/api/orders?user_id=${state.profile.user_id}&limit=50`);
+  state.orders = payload.items;
+  renderOrders();
+}
+
+function syncCheckoutFields() {
+  el.checkoutAddress.value = state.delivery.address || el.addressInput.value.trim();
+  el.checkoutName.value = el.nameInput.value.trim() || state.user?.full_name || "Анна";
+  el.checkoutPhone.value = state.delivery.phone || el.phoneInput.value.trim();
+}
+
+function currentUserQuery() {
+  return state.profile ? `&user_id=${state.profile.user_id}` : "";
+}
+
+async function loadRestaurants(query = "") {
+  const q = query.trim();
+  const payload = await request(`/api/catalog/restaurants?q=${encodeURIComponent(q)}${currentUserQuery()}`);
+  state.restaurants = payload.items;
+  renderRestaurants();
+}
+
+function renderRestaurants() {
+  if (!state.restaurants.length) {
+    el.restaurantGrid.innerHTML = `<div class="empty-state">Ничего не нашли. Попробуйте другой запрос.</div>`;
+    return;
+  }
+
+  el.restaurantGrid.innerHTML = state.restaurants
+    .map((restaurant) => {
+      const safeLine =
+        restaurant.safe_dish_count === null || restaurant.safe_dish_count === undefined
+          ? "Аллергены видны в меню"
+          : `${restaurant.safe_dish_count} из ${restaurant.dish_count} блюд подходят`;
+      return `
+        <article class="restaurant-card" data-restaurant-id="${restaurant.id}">
+          <div class="restaurant-cover" style="background-image: url('${restaurantImage(restaurant.name)}')">
+            <span class="safe-pill">${safeLine}</span>
+          </div>
+          <div class="restaurant-body">
+            <div class="restaurant-title">
+              <h3>${escapeHtml(restaurant.name)}</h3>
+              <span class="rating">★ ${restaurant.rating.toFixed(1)}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta">${escapeHtml(restaurant.cuisine)}</span>
+              <span class="meta">${restaurant.delivery_time}</span>
+              <span class="meta">${restaurant.delivery_price}</span>
+            </div>
+            <div class="tag-row">${renderAllergenTags(restaurant.allergen_codes, false)}</div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  document.querySelectorAll(".restaurant-card").forEach((card) => {
+    card.addEventListener("click", () => openRestaurant(Number(card.dataset.restaurantId)));
+  });
+}
+
+function showView(viewName) {
+  state.previousView = state.activeView === viewName ? state.previousView : state.activeView;
+  state.activeView = viewName;
+  el.homeView.classList.toggle("hidden", viewName !== "home");
+  el.restaurantView.classList.toggle("hidden", viewName !== "restaurant");
+  el.profileView.classList.toggle("hidden", viewName !== "profile");
+}
+
+async function openRestaurant(restaurantId) {
+  showView("restaurant");
+  el.dishSearch.value = "";
+  await loadRestaurantMenu(restaurantId);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function loadRestaurantMenu(restaurantId, query = "") {
+  const payload = await request(
+    `/api/catalog/restaurants/${restaurantId}/dishes?q=${encodeURIComponent(query.trim())}${currentUserQuery()}`,
+  );
+  state.currentRestaurant = payload.restaurant;
+  state.dishes = payload.items;
+  renderRestaurantHero(payload.restaurant);
+  renderDishes();
+}
+
+function renderRestaurantHero(restaurant) {
+  el.menuTitle.textContent = restaurant.name;
+  el.restaurantHero.style.backgroundImage = `url('${restaurantImage(restaurant.name)}')`;
+  el.restaurantHero.innerHTML = `
+    <div class="hero-info">
+      <p class="section-label">${escapeHtml(restaurant.cuisine)}</p>
+      <h1>${escapeHtml(restaurant.name)}</h1>
+      <div class="meta-row">
+        <span class="meta">★ ${restaurant.rating.toFixed(1)}</span>
+        <span class="meta">${restaurant.delivery_time}</span>
+        <span class="meta">${restaurant.delivery_price}</span>
+        <span class="meta">${restaurant.dish_count} блюд</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderDishes() {
+  if (!state.dishes.length) {
+    el.dishGrid.innerHTML = `<div class="empty-state">В этом ресторане нет блюд под такой запрос.</div>`;
+    return;
+  }
+
+  el.dishGrid.innerHTML = state.dishes
+    .map((dish) => {
+      const safety = safetyLabel(dish);
+      return `
+        <article class="dish-card" data-dish-id="${dish.id}">
+          <div class="dish-cover" style="background-image: url('${dishImage(dish.name)}')"></div>
+          <div class="dish-body">
+            <div class="restaurant-title">
+              <h3>${escapeHtml(dish.name)}</h3>
+              <span class="tag ${safety.kind}">${safety.short}</span>
+            </div>
+            <p>${escapeHtml(dish.description || "Состав уточняется")}</p>
+            <div class="tag-row">${renderAllergenTags(dish.allergen_codes, true, dish.matched_allergen_codes)}</div>
+            <div class="dish-actions">
+              <strong class="price">${moneyForDish(dish)} ₽</strong>
+              <button class="add-button" type="button" data-add="${dish.id}">Добавить</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  document.querySelectorAll(".dish-card").forEach((card) => {
+    card.addEventListener("click", (event) => {
+      if (event.target.closest("[data-add]")) return;
+      openDishModal(Number(card.dataset.dishId));
+    });
+  });
+  document.querySelectorAll("[data-add]").forEach((button) => {
+    button.addEventListener("click", () => addToCart(Number(button.dataset.add)));
+  });
+}
+
+function safetyLabel(dish) {
+  if (dish.is_safe_for_profile === true) {
+    return { kind: "safe", short: "Подходит", title: "Подходит вашему профилю" };
+  }
+  if (dish.is_safe_for_profile === false) {
+    return { kind: "danger", short: "Есть риск", title: "Есть совпадения с вашими аллергенами" };
+  }
+  if (dish.allergen_codes.length) {
+    return { kind: "warn", short: "Аллергены", title: "В блюде отмечены возможные аллергены" };
+  }
+  return { kind: "safe", short: "Без отметок", title: "Явные аллергены не отмечены" };
+}
+
+function renderAllergenTags(codes, emptyText = true, matchedCodes = []) {
+  if (!codes || !codes.length) {
+    return emptyText ? `<span class="tag safe">без отмеченных аллергенов</span>` : "";
+  }
+  const matched = new Set(matchedCodes || []);
+  return codes
+    .map((code) => `<span class="tag ${matched.has(code) ? "danger" : "warn"}">${ALLERGEN_LABELS[code] || code}</span>`)
+    .join("");
+}
+
+function openDishModal(dishId) {
+  const dish = state.dishes.find((item) => item.id === dishId);
+  if (!dish) return;
+
+  state.selectedDish = dish;
+  const safety = safetyLabel(dish);
+  el.modalImage.style.backgroundImage = `url('${dishImage(dish.name)}')`;
+  el.modalRestaurant.textContent = state.currentRestaurant?.name || "Ресторан";
+  el.modalTitle.textContent = dish.name;
+  el.modalDescription.textContent = dish.description || "Состав уточняется у ресторана.";
+  el.modalSafety.innerHTML = `
+    <strong>${safety.title}</strong>
+    <p>${safetyText(dish)}</p>
+  `;
+  el.modalAllergens.innerHTML = renderAllergenTags(dish.allergen_codes, true, dish.matched_allergen_codes);
+  openLayer(el.dishModal);
+}
+
+function safetyText(dish) {
+  if (!state.profile) {
+    return "Вы не вошли в аккаунт. Мы показываем общие аллергены блюда, но не сравниваем их с личным профилем.";
+  }
+  if (dish.is_safe_for_profile) {
+    return "Аллергены из вашего профиля не совпали с отмеченными аллергенами блюда.";
+  }
+  const names = dish.matched_allergen_codes.map((code) => ALLERGEN_LABELS[code] || code).join(", ");
+  return `Совпало с вашим профилем: ${names}. Лучше выбрать другое блюдо или уточнить состав.`;
+}
+
+async function findOrCreateUser(email, fullName) {
   try {
     return await request("/api/profile/users", {
       method: "POST",
       body: JSON.stringify({
-        email: payload.notificationEmail,
-        full_name: payload.fullName,
-        external_id: payload.login,
+        email,
+        full_name: fullName || null,
+        external_id: `web-${email}`,
       }),
     });
   } catch (error) {
-    if (!error.message.includes("already exists")) {
-      throw error;
-    }
-    const lookup = await request(`/api/profile/lookup/by-identity?email=${encodeURIComponent(payload.notificationEmail)}`);
-    return { id: lookup.user_id, email: lookup.email, full_name: lookup.full_name, external_id: lookup.external_id };
+    if (!String(error.message).includes("already exists")) throw error;
+    const profile = await request(`/api/profile/lookup/by-identity?email=${encodeURIComponent(email)}`);
+    return { id: profile.user_id, email: profile.email, full_name: profile.full_name, external_id: profile.external_id };
   }
 }
 
-async function handleRegistration(event) {
+async function loadAccountByEmail() {
+  const email = el.emailInput.value.trim();
+  if (!email) return;
+  setProfileMessage("Загружаем профиль...", "ok");
+  try {
+    const profile = await request(`/api/profile/lookup/by-identity?email=${encodeURIComponent(email)}`);
+    applyProfile(profile);
+    setProfileMessage("Профиль загружен. Можно проверять меню под этим аккаунтом.", "ok");
+    await refreshCurrentScreen();
+  } catch (error) {
+    state.profile = null;
+    state.user = null;
+    el.accountStatus.textContent = "новый аккаунт";
+    el.accountStatus.className = "tag warn";
+    loadSavedDelivery(email);
+    loadSavedCard(email);
+    state.orders = [];
+    renderOrders();
+    setProfileMessage("Аккаунт не найден. Заполните данные и нажмите «Сохранить профиль».", "bad");
+  }
+}
+
+async function saveProfile(event) {
   event.preventDefault();
-  const firstName = el.regFirstName.value.trim();
-  const lastName = el.regLastName.value.trim();
-  const login = el.regLogin.value.trim();
-  const notificationEmail = el.regNotificationEmail.value.trim();
-  const password = el.regPassword.value;
-
-  if (!firstName || !login || !notificationEmail || !password) {
-    return;
-  }
-
-  const fullName = [firstName, lastName].filter(Boolean).join(" ");
-  const selectedAllergens = getChecked("registrationAllergens");
-
+  setProfileMessage("Сохраняем профиль...", "ok");
   try {
-    const user = await findOrCreateRegisteredUser({ notificationEmail, fullName, login });
-    el.userId.value = user.id;
-    el.email.value = notificationEmail;
-    el.fullName.value = fullName;
-    el.notes.value = t("registrationNotes", notificationEmail, login);
-    setChecked("allergens", selectedAllergens);
-    setChecked("diets", []);
-
+    const email = el.emailInput.value.trim();
+    const fullName = el.nameInput.value.trim();
+    saveDelivery(email);
+    saveCard(email);
+    const user = await findOrCreateUser(email, fullName);
     const profile = await request(`/api/profile/${user.id}`, {
       method: "PUT",
       body: JSON.stringify({
-        allergen_codes: selectedAllergens,
+        allergen_codes: selectedAllergens(),
         dietary_preference_codes: [],
-        notes: el.notes.value,
+        notes: "Профиль создан в пользовательском фронтенде SafeBite.",
       }),
     });
     applyProfile(profile);
-    hideRegistrationModal();
-    logEvent(t("registrationComplete", profile.user_id));
-    await runSearch("recommend");
+    setProfileMessage("Профиль сохранен. Теперь блюда подсвечиваются под ваши аллергены.", "ok");
+    await refreshCurrentScreen();
   } catch (error) {
-    logEvent(t("registrationFailed", error.message), "error");
+    setProfileMessage(`Не удалось сохранить профиль: ${error.message}`, "bad");
   }
 }
 
-async function useDemoProfile() {
-  try {
-    const user = await findOrCreateRegisteredUser({
-      notificationEmail: "anna@example.com",
-      fullName: "Анна Смирнова",
-      login: "anna.safebite",
+async function loginDemo() {
+  el.emailInput.value = "demo@example.com";
+  el.nameInput.value = "Анна";
+  el.phoneInput.value = "+7 999 123-45-67";
+  el.addressInput.value = "Москва, Тверская 12, кв. 18";
+  setSelectedAllergens(["peanuts", "milk"]);
+  await saveProfile(new Event("submit"));
+}
+
+function applyProfile(profile) {
+  state.profile = profile;
+  state.user = { id: profile.user_id, email: profile.email, full_name: profile.full_name };
+  el.emailInput.value = profile.email;
+  el.nameInput.value = profile.full_name || "";
+  el.accountBtn.textContent = profile.full_name || profile.email;
+  el.accountStatus.textContent = `ID ${profile.user_id}`;
+  el.accountStatus.className = "tag safe";
+  el.profileHint.textContent = `Профиль активен: исключаем ${profile.allergen_codes.map((code) => ALLERGEN_LABELS[code] || code).join(", ") || "выбранные аллергены"}.`;
+  el.profilePageHint.textContent = `Активный аккаунт: ${profile.email}`;
+  setSelectedAllergens(profile.allergen_codes);
+  loadSavedDelivery(profile.email);
+  loadSavedCard(profile.email);
+  loadOrders();
+  syncCheckoutFields();
+}
+
+function setProfileMessage(text, kind) {
+  el.profileMessage.textContent = text;
+  el.profileMessage.className = `message ${kind || ""}`;
+}
+
+async function refreshCurrentScreen() {
+  if (state.activeView === "restaurant" && state.currentRestaurant) {
+    await loadRestaurantMenu(state.currentRestaurant.id, el.dishSearch.value);
+  }
+  await loadRestaurants(el.restaurantSearch.value);
+}
+
+function addToCart(dishId) {
+  const dish = state.dishes.find((item) => item.id === dishId) || state.selectedDish;
+  if (!dish) return;
+  el.orderSuccess.classList.add("hidden");
+  el.orderSuccess.innerHTML = "";
+  const existing = state.cart.find((item) => item.id === dish.id);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    state.cart.push({
+      id: dish.id,
+      name: dish.name,
+      restaurant: state.currentRestaurant?.name || "Ресторан",
+      price: moneyForDish(dish),
+      image: dishImage(dish.name),
+      quantity: 1,
+      safety: safetyLabel(dish).short,
+      risky: dish.is_safe_for_profile === false,
     });
-    const profile = await request(`/api/profile/${user.id}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        allergen_codes: ["peanuts", "milk"],
-        dietary_preference_codes: ["vegetarian"],
-        notes: t("registrationNotes", "anna@example.com", "anna.safebite"),
-      }),
-    });
-    applyProfile(profile);
-    hideRegistrationModal();
-    logEvent(t("demoProfileReady"));
-    await runSearch("recommend");
-  } catch (error) {
-    logEvent(t("loadProfileFailed", error.message), "error");
   }
+  renderCart();
 }
 
-async function runSearch(mode) {
-  const userId = el.userId.value;
-  const query = encodeURIComponent(el.query.value.trim());
-  const path =
-    mode === "recommend"
-      ? `/api/recommendations?user_id=${userId}&q=${query}&limit=12`
-      : `/api/search?user_id=${userId}&q=${query || "safe"}&limit=12`;
+function renderCart() {
+  const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = state.cart.reduce((sum, item) => sum + item.quantity * item.price, 0);
+  el.cartCount.textContent = totalCount;
+  el.cartTotal.textContent = `${totalPrice} ₽`;
+  el.checkoutForm.classList.toggle("hidden", !state.cart.length);
+  el.checkoutBtn.disabled = !state.cart.length;
 
-  try {
-    const payload = await request(path);
-    state.selectedDish = null;
-    state.selectedCard = null;
-    renderResults(payload);
-    el.orderBtn.disabled = true;
-    el.selectedTitle.textContent = t("noDishSelected");
-    el.selectedMeta.textContent = t("itemsReturned", payload.total);
-    el.selectedWarnings.innerHTML = "";
-    logEvent(t("returnedItems", mode, payload.total));
-    refreshHistory();
-  } catch (error) {
-    logEvent(t("modeFailed", mode, error.message), "error");
-  }
-}
-
-async function refreshHistory() {
-  try {
-    const payload = await request(`/api/profile/${el.userId.value}/history?limit=8`);
-    if (!payload.items.length) {
-      el.historyList.textContent = t("historyEmpty");
-      el.historyList.classList.add("muted");
-      return;
-    }
-    el.historyList.classList.remove("muted");
-    el.historyList.innerHTML = payload.items
-      .map((item) => `<div class="history-item">${escapeHtml(t("historyItem", item.query_text, item.result_count))}</div>`)
-      .join("");
-  } catch (error) {
-    logEvent(t("historyFailed", error.message), "error");
-  }
-}
-
-async function createMockOrder() {
-  if (!state.selectedDish) {
+  if (!state.cart.length) {
+    el.cartItems.innerHTML = el.orderSuccess.classList.contains("hidden")
+      ? `<div class="empty-state">Корзина пустая. Добавьте блюда из меню ресторана.</div>`
+      : "";
     return;
   }
 
-  try {
-    const payload = await request("/api/webhooks/tilda/order", {
-      method: "POST",
-      body: JSON.stringify({
-        email: el.email.value.trim() || undefined,
-        external_id: state.lastProfile ? state.lastProfile.external_id : undefined,
-        dish_id: state.selectedDish.dish_id,
-        dish_name: state.selectedDish.dish_name,
-        restaurant_name: state.selectedDish.restaurant_name,
-        quantity: 1,
-        comment: t("orderComment"),
-      }),
+  el.cartItems.innerHTML = state.cart
+    .map(
+      (item) => `
+        <div class="cart-item">
+          <div class="cart-thumb" style="background-image: url('${item.image}')"></div>
+          <div>
+            <strong>${escapeHtml(item.name)}</strong>
+            <span>${escapeHtml(item.restaurant)} · ${item.quantity} шт. · ${escapeHtml(item.safety)}</span>
+          </div>
+          <strong>${item.price * item.quantity} ₽</strong>
+        </div>
+      `,
+    )
+    .join("");
+}
+
+function cartRiskSummary(items = state.cart) {
+  const risky = items.filter((item) => item.risky);
+  if (!state.profile) {
+    return "Профиль аллергенов не активен, поэтому заказ проверен только по общим отметкам блюд.";
+  }
+  if (!risky.length) {
+    return "Блюда в заказе не конфликтуют с вашим профилем аллергенов.";
+  }
+  return `Есть блюда с риском: ${risky.map((item) => item.name).join(", ")}.`;
+}
+
+async function checkoutOrder() {
+  if (!state.cart.length) return;
+  if (!state.profile) {
+    el.orderSuccess.classList.remove("hidden");
+    el.orderSuccess.innerHTML = `
+      <strong>Нужно войти в профиль</strong>
+      <p>Перед оформлением заказа загрузите или сохраните аккаунт, чтобы заказ попал в базу данных.</p>
+    `;
+    closeLayer(el.cartDrawer);
+    showView("profile");
+    return;
+  }
+
+  syncProfileFromCheckout();
+  saveDelivery();
+
+  if (!el.checkoutAddress.value.trim() || !el.checkoutName.value.trim() || !el.checkoutPhone.value.trim()) {
+    el.checkoutForm.reportValidity();
+    return;
+  }
+  if (state.paymentMethod === "online" && !state.card) {
+    openLayer(el.cardModal);
+    return;
+  }
+
+  const addressParts = [
+    el.checkoutAddress.value.trim(),
+    el.checkoutEntrance.value.trim() ? `подъезд ${el.checkoutEntrance.value.trim()}` : "",
+    el.checkoutFloor.value.trim() ? `этаж ${el.checkoutFloor.value.trim()}` : "",
+  ].filter(Boolean);
+  const orderItems = state.cart.map((item) => ({ ...item }));
+  const created = await request("/api/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      user_id: state.profile.user_id,
+      customer_name: el.checkoutName.value.trim(),
+      phone: el.checkoutPhone.value.trim(),
+      address: el.checkoutAddress.value.trim(),
+      entrance: el.checkoutEntrance.value.trim() || null,
+      floor: el.checkoutFloor.value.trim() || null,
+      comment: el.checkoutComment.value.trim() || null,
+      payment_method: PAYMENT_LABELS[state.paymentMethod],
+      risk_summary: cartRiskSummary(orderItems),
+      items: orderItems.map((item) => ({
+        dish_id: item.id,
+        dish_name: item.name,
+        restaurant_name: item.restaurant,
+        quantity: item.quantity,
+        unit_price: item.price,
+        safety_label: item.safety,
+        is_risky: item.risky,
+      })),
+    }),
+  });
+  await loadOrders();
+
+  const order = {
+    number: created.public_number,
+    address: addressParts.join(", "),
+    customerName: el.checkoutName.value.trim(),
+    phone: el.checkoutPhone.value.trim(),
+    payment: created.payment_method,
+    total: created.total_amount,
+    risk: created.risk_summary || cartRiskSummary(orderItems),
+  };
+
+  el.orderSuccess.classList.remove("hidden");
+  el.orderSuccess.innerHTML = `
+    <strong>Заказ #${order.number} оформлен</strong>
+    <p>${escapeHtml(order.address)}</p>
+    <p>Получатель: ${escapeHtml(order.customerName)}, ${escapeHtml(order.phone)}</p>
+    <p>Оплата: ${escapeHtml(order.payment)}. Сумма: ${order.total} ₽.</p>
+    <p>${escapeHtml(order.risk)}</p>
+  `;
+  state.cart = [];
+  renderCart();
+}
+
+function syncProfileFromCheckout() {
+  el.addressInput.value = el.checkoutAddress.value.trim() || el.addressInput.value;
+  el.phoneInput.value = el.checkoutPhone.value.trim() || el.phoneInput.value;
+  el.nameInput.value = el.checkoutName.value.trim() || el.nameInput.value;
+}
+
+function renderOrders() {
+  el.profileOrdersCount.textContent = state.orders.length;
+  if (!state.orders.length) {
+    el.ordersList.innerHTML = `<div class="empty-state">Заказов пока нет. Они появятся здесь после оформления корзины.</div>`;
+    return;
+  }
+  el.ordersList.innerHTML = state.orders
+    .map((rawOrder) => {
+      const order = rawOrder.public_number ? normalizeOrderForView(rawOrder) : rawOrder;
+      const date = new Date(order.createdAt).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
+      const items = order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ");
+      return `
+        <article class="order-card">
+          <div class="panel-title">
+            <div>
+              <strong>Заказ #${order.number}</strong>
+              <span>${date}</span>
+            </div>
+            <strong>${order.total} ₽</strong>
+          </div>
+          <p>${escapeHtml(items)}</p>
+          <p>${escapeHtml(order.address)}</p>
+          <div class="tag-row">
+            <span class="tag safe">${escapeHtml(order.payment)}</span>
+            <span class="tag ${order.risk.includes("риском") ? "danger" : "safe"}">${escapeHtml(order.risk)}</span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function clearOrders() {
+  if (!state.profile) {
+    state.orders = [];
+    renderOrders();
+    return;
+  }
+  request(`/api/orders?user_id=${state.profile.user_id}`, { method: "DELETE" })
+    .then(loadOrders)
+    .catch((error) => setProfileMessage(`Не удалось очистить историю: ${error.message}`, "bad"));
+}
+
+function normalizeOrderForView(order) {
+  return {
+    number: order.public_number,
+    createdAt: order.created_at,
+    total: order.total_amount,
+    address: [order.address, order.entrance ? `подъезд ${order.entrance}` : "", order.floor ? `этаж ${order.floor}` : ""]
+      .filter(Boolean)
+      .join(", "),
+    payment: order.payment_method,
+    risk: order.risk_summary || "Аллергенные риски не отмечены.",
+    items: order.items.map((item) => ({
+      name: item.dish_name,
+      quantity: item.quantity,
+    })),
+  };
+}
+
+function logout() {
+  state.user = null;
+  state.profile = null;
+  state.orders = [];
+  state.cart = [];
+  el.accountBtn.textContent = "Профиль";
+  el.accountStatus.textContent = "не загружен";
+  el.accountStatus.className = "tag warn";
+  el.profileHint.textContent = "Войдите и укажите аллергены, чтобы мы подсветили безопасные блюда.";
+  el.profilePageHint.textContent = "Можно тестировать разные аккаунты: поменяйте email и загрузите профиль.";
+  setSelectedAllergens([]);
+  setProfileMessage("Вы вышли из аккаунта. Можно загрузить другой email.", "ok");
+  renderOrders();
+  renderCart();
+  refreshCurrentScreen();
+}
+
+function setPaymentMethod(method) {
+  state.paymentMethod = method;
+  document.querySelectorAll(".payment-method").forEach((button) => {
+    button.classList.toggle("active", button.dataset.payment === method);
+  });
+  el.addCardBtn.classList.toggle("hidden", method !== "online");
+}
+
+function renderPaymentState() {
+  el.onlineCardLabel.textContent = state.card ? `карта • ${state.card.last4}` : "карта не добавлена";
+}
+
+function formatCardNumber(value) {
+  return value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
+}
+
+function openCardModal() {
+  el.cardNumberInput.value = "";
+  el.cardExpiryInput.value = "";
+  el.cardCvvInput.value = "";
+  el.cardNameInput.value = "";
+  el.cardPreviewNumber.textContent = "•••• •••• •••• ••••";
+  el.cardPreviewName.textContent = "CARD HOLDER";
+  openLayer(el.cardModal);
+}
+
+function saveCardFromForm(event) {
+  event.preventDefault();
+  const number = formatCardNumber(el.cardNumberInput.value);
+  const digits = number.replace(/\D/g, "");
+  if (digits.length < 12 || !el.cardExpiryInput.value.trim() || !el.cardCvvInput.value.trim()) {
+    el.cardForm.reportValidity();
+    return;
+  }
+  state.card = {
+    last4: digits.slice(-4),
+    name: el.cardNameInput.value.trim() || "CARD HOLDER",
+    expiry: el.cardExpiryInput.value.trim(),
+  };
+  saveCard();
+  closeLayer(el.cardModal);
+}
+
+function openLayer(node) {
+  node.classList.add("open");
+  node.setAttribute("aria-hidden", "false");
+  document.body.classList.add("locked");
+}
+
+function closeLayer(node) {
+  node.classList.remove("open");
+  node.setAttribute("aria-hidden", "true");
+  if (!document.querySelector(".drawer-backdrop.open, .modal-backdrop.open")) {
+    document.body.classList.remove("locked");
+  }
+}
+
+function showHome() {
+  showView("home");
+}
+
+function bindEvents() {
+  document.querySelector("[data-action='home']").addEventListener("click", showHome);
+  el.backHomeBtn.addEventListener("click", showHome);
+  el.backFromProfileBtn.addEventListener("click", () => showView(state.previousView === "profile" ? "home" : state.previousView));
+  el.accountBtn.addEventListener("click", () => showView("profile"));
+  el.cartBtn.addEventListener("click", () => {
+    syncCheckoutFields();
+    openLayer(el.cartDrawer);
+  });
+  el.profileForm.addEventListener("submit", saveProfile);
+  el.loadAccountBtn.addEventListener("click", loadAccountByEmail);
+  el.logoutBtn.addEventListener("click", logout);
+  el.demoLoginBtn.addEventListener("click", loginDemo);
+  el.clearAllergensBtn.addEventListener("click", () => setSelectedAllergens([]));
+  el.clearOrdersBtn.addEventListener("click", clearOrders);
+  el.modalAddBtn.addEventListener("click", () => {
+    if (state.selectedDish) addToCart(state.selectedDish.id);
+    closeLayer(el.dishModal);
+    openLayer(el.cartDrawer);
+  });
+  el.checkoutBtn.addEventListener("click", checkoutOrder);
+  el.phoneInput.addEventListener("input", () => saveDelivery());
+  el.addressInput.addEventListener("input", () => saveDelivery());
+  el.addCardBtn.addEventListener("click", openCardModal);
+  el.cardForm.addEventListener("submit", saveCardFromForm);
+  el.cardNumberInput.addEventListener("input", () => {
+    el.cardNumberInput.value = formatCardNumber(el.cardNumberInput.value);
+    el.cardPreviewNumber.textContent = el.cardNumberInput.value || "•••• •••• •••• ••••";
+  });
+  el.cardNameInput.addEventListener("input", () => {
+    el.cardPreviewName.textContent = el.cardNameInput.value.trim().toUpperCase() || "CARD HOLDER";
+  });
+
+  document.querySelectorAll(".payment-method").forEach((button) => {
+    button.addEventListener("click", () => setPaymentMethod(button.dataset.payment));
+  });
+  document.querySelectorAll("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = button.dataset.close;
+      if (target === "cart") closeLayer(el.cartDrawer);
+      if (target === "dish") closeLayer(el.dishModal);
+      if (target === "card") closeLayer(el.cardModal);
     });
-    logEvent(t("mockOrderCreated", payload.event_id, state.selectedDish.dish_name));
+  });
+  [el.cartDrawer, el.dishModal, el.cardModal].forEach((layer) => {
+    layer.addEventListener("click", (event) => {
+      if (event.target === layer) closeLayer(layer);
+    });
+  });
+
+  el.restaurantSearch.addEventListener("input", debounce(() => loadRestaurants(el.restaurantSearch.value), 250));
+  el.dishSearch.addEventListener("input", debounce(() => {
+    if (state.currentRestaurant) loadRestaurantMenu(state.currentRestaurant.id, el.dishSearch.value);
+  }, 250));
+
+  document.querySelectorAll(".filter-chip").forEach((button) => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".filter-chip").forEach((item) => item.classList.remove("active"));
+      button.classList.add("active");
+      el.restaurantSearch.value = button.dataset.query;
+      loadRestaurants(button.dataset.query);
+    });
+  });
+}
+
+function debounce(callback, wait) {
+  let timer = null;
+  return (...args) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => callback(...args), wait);
+  };
+}
+
+async function boot() {
+  renderAllergenCards();
+  loadSavedDelivery();
+  loadSavedCard();
+  renderOrders();
+  bindEvents();
+  renderCart();
+  renderPaymentState();
+  try {
+    await loadRestaurants();
   } catch (error) {
-    logEvent(t("mockOrderFailed", error.message), "error");
+    el.restaurantGrid.innerHTML = `<div class="empty-state">Не удалось загрузить рестораны: ${escapeHtml(error.message)}</div>`;
   }
-}
-
-function applyLanguage(language) {
-  state.language = language;
-  localStorage.setItem("frontendLanguage", language);
-  document.documentElement.lang = language;
-
-  document.querySelectorAll("[data-i18n]").forEach((node) => {
-    node.textContent = t(node.dataset.i18n);
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
-    node.placeholder = t(node.dataset.i18nPlaceholder);
-  });
-  document.querySelectorAll("[data-status-key]").forEach((node) => {
-    node.textContent = t(node.dataset.statusKey);
-  });
-  document.querySelectorAll(".segment").forEach((button) => {
-    button.classList.toggle("active", button.dataset.lang === language);
-  });
-
-  renderChips(el.allergenOptions, ALLERGENS, "allergens");
-  renderChips(el.dietOptions, DIETS, "diets");
-  renderChips(el.registrationAllergenOptions, ALLERGENS, "registrationAllergens");
-
-  if (!el.query.dataset.userEdited) {
-    el.query.value = t("defaultQuery");
-  }
-  if (!el.notes.dataset.userEdited) {
-    el.notes.value = t("defaultNotes");
-  }
-  if (state.lastPayload) {
-    renderResults(state.lastPayload);
-  }
-  if (!state.selectedDish) {
-    el.selectedTitle.textContent = t("noDishSelected");
-    el.selectedMeta.textContent = t("selectedHint");
-  }
-  if (el.historyList.dataset.i18n) {
-    el.historyList.textContent = t(el.historyList.dataset.i18n);
-  }
-}
-
-function boot() {
-  renderChips(el.allergenOptions, ALLERGENS, "allergens");
-  renderChips(el.dietOptions, DIETS, "diets");
-  renderChips(el.registrationAllergenOptions, ALLERGENS, "registrationAllergens");
-  setChecked("allergens", ["peanuts", "milk"]);
-  setChecked("diets", ["vegetarian"]);
-
-  on("#checkHealthBtn", "click", checkHealth);
-  on("#createUserBtn", "click", createUser);
-  on("#loadProfileBtn", "click", loadProfile);
-  on("#saveProfileBtn", "click", saveProfile);
-  on("#openRegistrationBtn", "click", showRegistrationModal);
-  on("#showRegisterBtn", "click", showRegistrationModal);
-  on("#backToLoginBtn", "click", showLoginModal);
-  on("#searchBtn", "click", () => runSearch("search"));
-  on("#recommendBtn", "click", () => runSearch("recommend"));
-  on("#historyBtn", "click", refreshHistory);
-  on("#demoLoginBtn", "click", useDemoProfile);
-  on("#closeProductBtn", "click", closeProductCard);
-  el.loginForm.addEventListener("submit", loginDemoUser);
-  el.registrationForm.addEventListener("submit", handleRegistration);
-  document.querySelectorAll(".nav-button").forEach((button) => {
-    button.addEventListener("click", () => showView(button.dataset.view));
-  });
-  document.querySelectorAll(".segment").forEach((button) => {
-    button.addEventListener("click", () => applyLanguage(button.dataset.lang));
-  });
-  el.orderBtn.addEventListener("click", createMockOrder);
-
-  el.query.addEventListener("input", () => {
-    el.query.dataset.userEdited = "true";
-  });
-  el.notes.addEventListener("input", () => {
-    el.notes.dataset.userEdited = "true";
-  });
-  el.query.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-      runSearch("search");
-    }
-  });
-
-  applyLanguage(state.language);
-  showView("menu");
-  showLoginModal();
 }
 
 boot();
-
-function on(selector, eventName, handler) {
-  const node = document.querySelector(selector);
-  if (node) {
-    node.addEventListener(eventName, handler);
-  }
-}

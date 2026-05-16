@@ -46,6 +46,7 @@ class User(Base):
 
     profile: Mapped[Optional["UserProfile"]] = relationship(back_populates="user", uselist=False, cascade="all, delete")
     search_history: Mapped[List["SearchHistory"]] = relationship(back_populates="user", cascade="all, delete")
+    orders: Mapped[List["Order"]] = relationship(back_populates="user", cascade="all, delete")
 
 
 class UserProfile(Base):
@@ -142,6 +143,45 @@ class ProductEvent(Base):
     user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     payload_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    public_number: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    customer_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    phone: Mapped[str] = mapped_column(String(64), nullable=False)
+    address: Mapped[str] = mapped_column(String(500), nullable=False)
+    entrance: Mapped[Optional[str]] = mapped_column(String(50))
+    floor: Mapped[Optional[str]] = mapped_column(String(50))
+    comment: Mapped[Optional[str]] = mapped_column(Text)
+    payment_method: Mapped[str] = mapped_column(String(50), nullable=False)
+    total_amount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    risk_summary: Mapped[Optional[str]] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default="created")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user: Mapped["User"] = relationship(back_populates="orders")
+    items: Mapped[List["OrderItem"]] = relationship(back_populates="order", cascade="all, delete")
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, index=True)
+    dish_id: Mapped[Optional[int]] = mapped_column(ForeignKey("dishes.id", ondelete="SET NULL"), nullable=True)
+    dish_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    restaurant_name: Mapped[Optional[str]] = mapped_column(String(255))
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    unit_price: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    line_total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    safety_label: Mapped[Optional[str]] = mapped_column(String(100))
+    is_risky: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    order: Mapped["Order"] = relationship(back_populates="items")
 
 
 class KnowledgeItem(Base):

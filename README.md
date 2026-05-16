@@ -150,6 +150,28 @@ frontend/index.html
 
 Frontend по умолчанию обращается к `http://localhost:8000`. URL backend можно поменять прямо в интерфейсе.
 
+### 6. Быстрая проверка демо
+
+Когда backend уже запущен и база заполнена seed-данными, весь основной MVP-сценарий можно проверить одной командой:
+
+```powershell
+.\.venv\Scripts\python.exe backend\scripts\quick_check.py
+```
+
+Скрипт проверяет:
+- `/health`;
+- webhook профиля Tilda;
+- аллергенную безопасность поиска;
+- аллергенную безопасность рекомендаций;
+- webhook mock-заказа Tilda;
+- базовую сводку API-метрик.
+
+Если backend запущен не на стандартном порту:
+
+```powershell
+.\.venv\Scripts\python.exe backend\scripts\quick_check.py --base-url http://127.0.0.1:8000
+```
+
 ## Структура проекта
 
 ```text
@@ -162,9 +184,10 @@ Diplom_work/
 |   |-- Dockerfile
 |   `-- requirements.txt
 |-- chainlit_app/            # AI widget embedded into Tilda through iframe
-|-- frontend/                # static test dashboard for backend demo flows
-|-- database/                # PostgreSQL/pgvector SQL scripts
+|-- frontend/                # static delivery-style customer frontend demo
+|-- database/                # SQLite demo DB + PostgreSQL/pgvector SQL scripts
 |-- docs/                    # Tilda/demo/ER/knowledge docs
+|-- runtime/                 # local runtime logs, ignored by git
 |-- docker-compose.yml       # local PostgreSQL + pgvector
 |-- .env.example             # environment template
 |-- INSTALL.md               # local runbook

@@ -1,8 +1,10 @@
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -10,8 +12,10 @@ from .config import get_settings
 from .database import Base, SessionLocal, engine
 from .routers import (
     agents_router,
+    catalog_router,
     events_router,
     knowledge_router,
+    orders_router,
     profile_router,
     recommendations_router,
     search_router,
@@ -100,9 +104,15 @@ async def health_check():
 
 
 app.include_router(profile_router)
+app.include_router(catalog_router)
+app.include_router(orders_router)
 app.include_router(webhooks_router)
 app.include_router(search_router)
 app.include_router(recommendations_router)
 app.include_router(agents_router)
 app.include_router(events_router)
 app.include_router(knowledge_router)
+
+frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+if frontend_dir.exists():
+    app.mount("/site", StaticFiles(directory=str(frontend_dir), html=True), name="site")
