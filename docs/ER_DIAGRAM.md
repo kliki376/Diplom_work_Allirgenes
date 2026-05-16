@@ -23,7 +23,7 @@ erDiagram
 
 | Table | Purpose |
 | --- | --- |
-| `users` | User identity from local API, Tilda, or another external source. |
+| `users` | User identity from the local API or another external source. |
 | `user_profiles` | Allergy, diet, and free-text preference profile for one user. |
 | `allergens` | Controlled allergen dictionary, including EU allergen codes. |
 | `dietary_preferences` | Controlled diet dictionary, for example vegetarian, vegan, keto, halal. |
@@ -33,7 +33,7 @@ erDiagram
 | `dishes` | Menu items, descriptions, active flag, allergen confidence, and pgvector embedding. |
 | `dish_allergens` | Many-to-many link between dishes and detected allergens. |
 | `search_history` | User queries and result counts for personalization and diagnostics. |
-| `product_events` | Lightweight event log for demo interactions, Tilda webhooks, and mock orders. |
+| `product_events` | Lightweight event log for demo interactions, legacy webhooks, and mock orders. |
 | `knowledge_items` | Small internal knowledge base for explanations, policies, and demo content. |
 
 ## Key Relationships

@@ -1,159 +1,111 @@
 # Demo Scenario
 
-Сквозной сценарий для защиты MVP: Tilda profile form -> FastAPI webhook -> Chainlit widget -> personalized recommendations.
+Сквозной сценарий для защиты MVP: пользователь открывает сайт доставки, выбирает ресторан, добавляет блюда в корзину, указывает профиль с аллергенами и оформляет заказ. Заказ сохраняется в локальной базе данных.
 
 ## 1. Подготовка
-
-Запустить PostgreSQL:
-
-```powershell
-docker compose up -d
-```
 
 Запустить backend:
 
 ```powershell
-cd backend
-.\venv\Scripts\activate
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:SECRET_KEY="frontend-demo-secret"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Заполнить справочники и демо-блюда:
-
-```powershell
-cd backend
-$env:PYTHONPATH="."
-python scripts/seed_data.py
-```
-
-Seed создает демо-пользователя:
+Открыть сайт:
 
 ```text
-email: demo@example.com
-external_id: tilda-demo-1
-allergens: peanuts, milk
-diet: vegetarian
+http://127.0.0.1:8000/site/
 ```
 
-Опционально разметить аллергены и эмбеддинги:
+Если нужно заново заполнить демо-каталог:
 
 ```powershell
-python scripts/run_allergen_pipeline.py
-python scripts/reembed_dishes.py
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe backend\scripts\seed_data.py
 ```
 
-Запустить Chainlit:
+## 2. Главная страница
 
-```powershell
-cd chainlit_app
-$env:BACKEND_API_URL="http://localhost:8000"
-chainlit run app.py --host 0.0.0.0 --port 8001
-```
+Показать:
 
-## 2. Проверка webhook Tilda
+- список ресторанов;
+- поиск по ресторанам;
+- фильтры по типам кухни;
+- карточки с рейтингом, временем доставки и минимальным заказом.
 
-Локальный form-urlencoded payload, аналогичный Tilda Forms:
+Ожидаемый результат: пользователь сразу видит витрину доставки, похожую по логике на Яндекс Еду.
 
-```powershell
-curl -X POST "http://localhost:8000/api/webhooks/tilda/profile" `
-  -H "Content-Type: application/x-www-form-urlencoded" `
-  -d "email=demo@example.com" `
-  -d "full_name=Demo User" `
-  -d "tilda_member_id=tilda-demo-1" `
-  -d "allergen_codes=peanuts,milk" `
-  -d "dietary_preference_codes=vegetarian" `
-  -d "notes=не люблю острое"
-```
+## 3. Меню ресторана
+
+Открыть любой ресторан и показать:
+
+- карточки блюд с реальными фото;
+- поиск по блюдам;
+- состав блюда;
+- список возможных аллергенов;
+- кнопку добавления в корзину.
+
+Ожидаемый результат: без авторизации пользователь видит все возможные аллергены блюда.
+
+## 4. Профиль пользователя
+
+Открыть профиль и заполнить:
+
+- имя;
+- телефон;
+- email;
+- адрес;
+- аллергены через визуальные карточки.
+
+Ожидаемый результат: профиль сохраняется локально, а выбранные аллергены начинают влиять на подсветку блюд.
+
+## 5. Персональная подсветка аллергенов
+
+Вернуться в ресторан и открыть блюдо, где есть выбранный аллерген.
 
 Ожидаемый результат:
 
-- backend создает или обновляет пользователя;
-- в ответе есть `user_id`;
-- в `product_events` появляется событие `profile_saved`.
+- аллерген пользователя выделяется отдельно;
+- блюдо остается доступным для просмотра;
+- пользователь понимает риск до добавления в корзину.
 
-## 3. Проверка Chainlit
+## 6. Корзина и заказ
 
-Открыть:
+Добавить несколько блюд в корзину, открыть корзину и оформить заказ.
 
-```text
-http://localhost:8001
-```
+Проверить:
 
-В чате:
+- адрес доставки подтягивается из профиля;
+- телефон подтягивается из профиля;
+- доступен комментарий к заказу;
+- есть выбор оплаты: наличные, онлайн картой, картой курьеру;
+- при онлайн-карте открывается отдельное окно ввода карты-заглушки.
 
-```text
-/email demo@example.com
-```
+Ожидаемый результат: после оформления появляется номер заказа, а заказ сохраняется в базе.
 
-Затем:
+## 7. История заказов
 
-```text
-легкий ужин без арахиса
-```
+Открыть профиль после оформления заказа.
 
 Ожидаемый результат:
 
-- виджет находит backend profile по email;
-- FastAPI выполняет поиск;
-- блюда с аллергенами пользователя исключаются;
-- пользователь видит объяснение, основанное на доступном составе.
+- в профиле виден телефон и адрес;
+- отображаются прошлые заказы;
+- у заказа есть номер, дата, состав, сумма, адрес и способ оплаты.
 
-## 4. Проверка рекомендаций
+## 8. Что показать на защите
 
-В Chainlit:
+- сайт доставки как основной frontend;
+- каталог ресторанов и блюд;
+- профиль пользователя с аллергенами;
+- персональную подсветку аллергенов;
+- корзину и оформление заказа;
+- сохранение заказов в `database/frontend_demo.db`;
+- Swagger с API: `/api/catalog/restaurants`, `/api/orders`, `/api/profile`.
 
-```text
-/recommend легкий ужин
-```
+## 9. Следующий этап
 
-Ожидаемый результат:
-
-- возвращаются персональные рекомендации;
-- объяснения не обещают абсолютную безопасность;
-- при отсутствии явных аллергенов есть рекомендация уточнить состав при высокой чувствительности.
-
-## 5. Проверка истории
-
-В Chainlit:
-
-```text
-/history
-```
-
-Ожидаемый результат:
-
-- отображаются последние поисковые запросы;
-- в backend есть записи `search_history`.
-
-## 6. Tilda iframe
-
-На странице Tilda вставить HTML-блок:
-
-```html
-<iframe
-  src="https://<chainlit-domain>"
-  title="AI Food Assistant"
-  style="width: 100%; height: 760px; border: 0;"
-  allow="clipboard-write"
-></iframe>
-```
-
-Для локальной проверки вместо публичного домена:
-
-```html
-<iframe
-  src="http://localhost:8001"
-  title="AI Food Assistant"
-  style="width: 100%; height: 760px; border: 0;"
-  allow="clipboard-write"
-></iframe>
-```
-
-## 7. Что показать на защите
-
-- профиль пользователя в Tilda Forms;
-- webhook response в FastAPI Swagger или логах;
-- Chainlit-виджет внутри Tilda iframe;
-- поиск с жесткой фильтрацией аллергенов;
-- объяснение рекомендации;
-- историю поиска.
+В планах оставить интеграцию уведомлений: после создания заказа backend будет отправлять сообщение в Telegram или VK с номером заказа, адресом, телефоном и составом корзины.

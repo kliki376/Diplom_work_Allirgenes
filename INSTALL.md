@@ -1,152 +1,118 @@
-﻿# INSTALL - Инструкция по запуску проекта
+# INSTALL - запуск проекта
 
-## 1) Требования
+## 1. Требования
 
 - Python 3.12+
-- Docker Desktop (Windows) или Docker Engine (Linux/macOS)
-- OpenAI API key
+- Виртуальное окружение `.venv`
+- SQLite для быстрого локального демо
+- Docker Desktop только если нужен PostgreSQL/pgvector
+- OpenAI API key только для AI/semantic search частей
 
-Примечание: в текущем MVP используются `PostgreSQL + pgvector`, `FastAPI` и `Chainlit` как AI-виджет для Tilda iframe. Redis, n8n и отдельный frontend не используются.
+В текущей версии MVP основной интерфейс - собственный сайт из папки `frontend/`, который отдается через FastAPI по адресу `/site/`. Внешний конструктор сайта не используется.
 
-## 2) Подготовка окружения
+## 2. Быстрый запуск демо
 
-В корне проекта:
+Из корня проекта:
+
+```powershell
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:SECRET_KEY="frontend-demo-secret"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Открыть сайт:
+
+```text
+http://127.0.0.1:8000/site/
+```
+
+Полезные адреса:
+
+- API: `http://127.0.0.1:8000`
+- Swagger: `http://127.0.0.1:8000/docs`
+- Health: `http://127.0.0.1:8000/health`
+- Рестораны: `http://127.0.0.1:8000/api/catalog/restaurants`
+
+## 3. База данных
+
+Для локального демо используется файл:
+
+```text
+database/frontend_demo.db
+```
+
+Его можно открыть через DB Browser for SQLite или проверить из PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import sqlite3; db=sqlite3.connect('database/frontend_demo.db'); print(db.execute('select name from sqlite_master where type=''table''').fetchall())"
+```
+
+Повторно заполнить демо-данные:
+
+```powershell
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe backend\scripts\seed_data.py
+```
+
+## 4. Что проверять в демо
+
+1. Главная страница показывает рестораны и поиск.
+2. Внутри ресторана отображаются блюда, состав и аллергены.
+3. Без профиля видны все возможные аллергены блюда.
+4. После входа/создания профиля выбранные аллергены подсвечиваются персонально.
+5. Корзина принимает блюда и оформляет заказ.
+6. Заказ сохраняется в базе и отображается в профиле пользователя.
+7. Способ оплаты выбирается как заглушка: наличные, онлайн-карта или карта курьеру.
+
+## 5. PostgreSQL-режим
+
+Если нужен режим ближе к production, можно поднять PostgreSQL с pgvector:
 
 ```powershell
 copy .env.example .env
-```
-
-Откройте `.env` и заполните минимум:
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `POSTGRES_DB`
-- `OPENAI_API_KEY`
-- `SECRET_KEY`
-
-Рекомендуется также проверить:
-- `POSTGRES_HOST=localhost`
-- `POSTGRES_PORT=5432`
-
-## 3) Запуск базы данных
-
-```powershell
 docker compose up -d
 ```
 
-Зачем нужен Docker:
+После этого заполните переменные в `.env` и запускайте backend с PostgreSQL `DATABASE_URL`.
 
-- он поднимает локальный `PostgreSQL` уже с расширением `pgvector`;
-- это нужно для настоящего semantic search по embedding-векторам;
-- backend и Chainlit можно запускать без Docker, но база для MVP ожидается PostgreSQL/pgvector, а не SQLite.
+## 6. AI-помощник
 
-Проверка:
+Chainlit оставлен как экспериментальный дополнительный интерфейс. Он не является основным клиентским слоем проекта.
 
-```powershell
-docker compose ps
-```
-
-Должен быть запущен контейнер PostgreSQL (`food_delivery_postgres`).
-
-## 4) Запуск backend
-
-```powershell
-cd backend
-python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-## 5) Проверка
-
-- API: `http://localhost:8000`
-- Swagger: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-- Health: `http://localhost:8000/health`
-
-Пример проверки:
-
-```powershell
-curl http://localhost:8000/health
-```
-
-## 6) Запуск Chainlit-виджета
-
-В отдельном терминале:
+Запуск:
 
 ```powershell
 cd chainlit_app
-$env:BACKEND_API_URL="http://localhost:8000"
-chainlit run app.py --host 0.0.0.0 --port 8001
+$env:BACKEND_API_URL="http://127.0.0.1:8000"
+chainlit run app.py --host 127.0.0.1 --port 8001
 ```
 
-Виджет будет доступен на `http://localhost:8001`.
+## 7. Типичные проблемы
 
-Для быстрого демо можно задать пользователя заранее:
+### Порт 8000 занят
 
 ```powershell
-$env:CHAINLIT_DEFAULT_USER_ID="1"
-chainlit run app.py --host 0.0.0.0 --port 8001
-```
-
-## 7) Tilda iframe
-
-На странице Tilda добавьте HTML-блок:
-
-```html
-<iframe
-  src="https://<chainlit-domain>"
-  title="AI Food Assistant"
-  style="width: 100%; height: 760px; border: 0;"
-  allow="clipboard-write"
-></iframe>
-```
-
-Подробная инструкция: `docs/TILDA_INTEGRATION.md`.
-
-## 8) Остановка
-
-Остановить backend: `Ctrl + C` в терминале с uvicorn.
-
-Остановить БД:
-
-```powershell
-docker compose down
-```
-
-Полная очистка с volume:
-
-```powershell
-docker compose down -v
-```
-
-## 9) Типичные проблемы
-
-### Порт 5432 или 8000 занят
-
-```powershell
-netstat -ano | findstr :5432
 netstat -ano | findstr :8000
 ```
 
-Завершите конфликтующий процесс по PID.
+Завершите конфликтующий процесс по PID или запустите uvicorn на другом порту.
 
-### База не поднимается
+### База не находится
 
-```powershell
-docker compose logs -f postgres
+Проверьте, что `DATABASE_URL` указывает на:
+
+```text
+sqlite:///D:/Diplom_work/database/frontend_demo.db
 ```
 
-Проверьте корректность `POSTGRES_USER/POSTGRES_PASSWORD/POSTGRES_DB` в `.env`.
-
-### Не устанавливаются зависимости Python
-
-Убедитесь, что активирован `backend\venv` и версия Python 3.12+:
+### Зависимости Python не установлены
 
 ```powershell
-python --version
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 ```
 
 ---
 
-Последнее обновление: 2026-03-06
+Последнее обновление: 2026-05-16

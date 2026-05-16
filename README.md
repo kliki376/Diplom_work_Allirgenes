@@ -1,238 +1,138 @@
-﻿# Food Recommendation System (Diploma MVP)
+# SafeBite Delivery (Diploma MVP)
 
-Система персонализированного подбора блюд с фокусом на аллергенную безопасность, семантический поиск и AI-объяснения.
+Сервис доставки еды с персональной фильтрацией блюд по аллергенам. Пользователь выбирает рестораны и блюда, сохраняет профиль аллергенов, собирает корзину и оформляет демо-заказ. Система подсвечивает блюда, которые подходят или конфликтуют с профилем пользователя.
 
-## Описание проекта (из PRD)
+## Актуальный сценарий
 
-Платформа помогает пользователю безопасно выбирать блюда с учётом аллергий и диетических предпочтений.  
-Сценарий использования:
-- пользователь регистрируется через `Tilda Members`;
-- заполняет профиль аллергенов и диет в `Tilda Forms`;
-- данные профиля отправляются в `FastAPI` через webhook;
-- пользователь взаимодействует с AI-виджетом `Chainlit`, получает поиск и рекомендации;
-- система показывает объяснение, почему блюдо подходит или не подходит под профиль.
+1. Пользователь открывает локальный сайт доставки.
+2. Выбирает ресторан и смотрит блюда с фото, составом и аллергенами.
+3. Заходит в профиль, указывает email, телефон, адрес и аллергены.
+4. Возвращается в каталог: блюда получают персональные статусы `Подходит` / `Есть риск`.
+5. Пользователь добавляет блюда в корзину.
+6. Вводит адрес, телефон, комментарий и выбирает способ оплаты-заглушку.
+7. Заказ сохраняется в базе и отображается в истории профиля.
 
-## Цели проекта
+## Что реализовано
 
-### Бизнес-цели
-- Продемонстрировать рабочий MVP AI-парсинга аллергенов из описаний блюд.
-- Реализовать семантический поиск на `pgvector` + `text-embedding-3-small`.
-- Выдавать персональные рекомендации с объяснениями от LLM.
-- Подготовить архитектуру к дальнейшему масштабированию.
+- Статический frontend в стиле доставки еды: рестораны, меню, карточки блюд, корзина, профиль.
+- Профиль пользователя: email, имя, телефон, адрес, аллергены.
+- Карточки аллергенов с изображениями.
+- Персональная проверка блюд по аллергенам пользователя.
+- Корзина и оформление демо-заказа.
+- История заказов хранится в базе данных.
+- Выбор оплаты-заглушки: наличные, онлайн-карта, карта курьеру.
+- Окно добавления карты без реальной проверки и без списаний.
+- Каталог из 11 ресторанов и 32 блюд.
+- FastAPI backend с API профиля, каталога, поиска, рекомендаций, заказов и событий.
+- SQLite demo database для быстрого локального запуска.
+- PostgreSQL/pgvector SQL-схема как база для production-like варианта.
 
-### Пользовательские цели
-- Быстро находить безопасные блюда без ручного анализа каждого состава.
-- Искать блюда на естественном языке с учётом персонального профиля.
-- Получать понятные объяснения по включению/исключению блюда из выдачи.
-- Легко управлять аллергенами и диетическими предпочтениями в профиле.
+## Что не используется
 
-## Ключевые задачи MVP
+Старый вариант на внешнем конструкторе больше не является клиентским слоем проекта. Legacy webhook-код сохранен как совместимость/задел, но основной пользовательский сценарий реализован в `frontend/`.
 
-- Профиль пользователя: 14 EU major allergens + диетические предпочтения.
-- AI-парсинг блюд: автоопределение аллергенов из описаний.
-- Векторизация блюд: хранение и поиск через `pgvector`.
-- Семантический поиск: релевантная выдача + жёсткая фильтрация по аллергенам.
-- Персональные рекомендации: ранжирование + LLM-объяснения.
-- Интеграция `Tilda` и `FastAPI` через webhook.
-- Встраивание `Chainlit` в `Tilda` через iframe.
+Chainlit не является главным интерфейсом. Его можно оставить как экспериментальный AI-помощник, но дипломный демо-сценарий сейчас строится вокруг сайта доставки.
 
-## Tilda-интеграция
+Реальная оплата не подключается. Реальная логистика доставки тоже не реализуется.
 
-Клиентский слой MVP делается на `Tilda`, а не как отдельный frontend-проект. Основной контракт:
-
-- `Tilda Members` отвечает за регистрацию и доступ в личный кабинет.
-- `Tilda Forms` отправляет профиль аллергенов и диет в `FastAPI`.
-- `Chainlit` встраивается на страницу Tilda через HTML-блок `iframe`.
-
-Подробная инструкция: [docs/TILDA_INTEGRATION.md](./docs/TILDA_INTEGRATION.md).
-Код AI-виджета: [chainlit_app](./chainlit_app).
-
-## Что реализуется на Tilda
-
-Tilda в проекте выступает как клиентский слой (presentation layer), а вся бизнес-логика и данные живут в backend.
-
-- Публичный лендинг: ценностное предложение сервиса, сценарии использования, CTA.
-- Регистрация и вход: через `Tilda Members`.
-- Личный кабинет: форма профиля аллергенов и диетических предпочтений через `Tilda Forms`.
-- Страница AI-помощника: встраивание `Chainlit` через iframe в HTML-блок Tilda.
-- Экран заказа (MVP): кнопка «Заказать» как mock-сценарий с отправкой данных в backend.
-
-## Взаимодействие клиента (user flow)
-
-1. Пользователь заходит на сайт и авторизуется через `Tilda Members`.
-2. После входа открывается всплывающая AI-форма (чат/опросник), где агент задаёт вопросы про аллергены и пищевые предпочтения.
-3. Ответы пользователя отправляются через webhook в `FastAPI` и сохраняются в `PostgreSQL` как профиль пользователя.
-4. На основе сохранённого профиля backend выполняет персональную фильтрацию и семантический подбор.
-5. Пользователь получает только релевантные и безопасные для него рекомендации, с объяснением причин выбора.
-6. При необходимости пользователь уточняет запрос в AI-виджете и получает обновлённую персональную выдачу.
-
-Ключевая логика: профиль формируется из ответов пользователя один раз, после чего система автоматически подстраивает результаты под его ограничения и предпочтения.
-
-## B2B-модель: backend для ресторанов и магазинов
-
-Backend проектируется как единая платформа, которую могут использовать несколько партнёров одновременно (рестораны, дарксторы, продуктовые магазины).
-
-- Мультивендорная модель данных: каждый товар/блюдо связан с конкретным поставщиком (vendor).
-- Единые API-контракты для интеграции каталогов разных партнёров.
-- Единая система AI-обработки: парсинг аллергенов, эмбеддинги, объяснения.
-- Персонализация на стороне пользователя сохраняется независимо от конкретного поставщика.
-- Возможность масштабирования: добавление новых вендоров без изменения клиентского слоя на Tilda.
-
-## Актуальный статус
-
-Проект приведён к целевой архитектуре из PRD:
-- Presentation Layer: `Tilda`
-- AI Widget Layer: `Chainlit` (встраивание через iframe)
-- Backend Layer: `FastAPI`
-- Data Layer: `PostgreSQL + pgvector`
-- AI Layer: `OpenAI (GPT-4o-mini, text-embedding-3-small)`
-
-## Что уже есть
-
-- Базовая структура backend-проекта
-- `docker-compose.yml` для PostgreSQL (pgvector)
-- Базовый FastAPI-приложение (`/`, `/health`, `/docs`)
-- Расширенный seed-набор ресторанов и блюд для демо
-- Статический тестовый frontend для проверки профиля, поиска, рекомендаций и mock-заказа
-- Chainlit AI-виджет для Tilda iframe
-- Документы проекта: `PRD.md`, `TODO.md`, `PLAN.md`
-
-## Текущий стек
+## Стек
 
 - Python 3.12+
 - FastAPI
-- PostgreSQL (образ `ankane/pgvector`)
-- SQLAlchemy / Alembic (по плану проекта)
-- OpenAI API (по плану проекта)
-- Docker Compose (для БД)
+- SQLAlchemy
+- SQLite для локального frontend-demo
+- PostgreSQL + pgvector как целевая БД для семантического поиска
+- OpenAI API как планируемый AI-слой
+- Static HTML/CSS/JS frontend без npm и сборки
+- Docker Compose для PostgreSQL/pgvector
 
 ## Быстрый запуск
 
-### 1. Подготовка окружения
-
-```bash
-cp .env.example .env
-```
-
-Заполните переменные в `.env` (минимум параметры PostgreSQL и OpenAI API key).
-
-### 2. Запуск PostgreSQL
-
-```bash
-docker compose up -d
-```
-
-Проверка:
-- PostgreSQL: `localhost:5432`
-
-### 3. Запуск backend локально
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-API будет доступен на `http://localhost:8000`.
-
-### 4. Документация API
-
-- Swagger: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
-
-### 5. Тестовый frontend
-
-Откройте в браузере:
-
-```text
-frontend/index.html
-```
-
-Frontend по умолчанию обращается к `http://localhost:8000`. URL backend можно поменять прямо в интерфейсе.
-
-### 6. Быстрая проверка демо
-
-Когда backend уже запущен и база заполнена seed-данными, весь основной MVP-сценарий можно проверить одной командой:
+Из корня проекта:
 
 ```powershell
-.\.venv\Scripts\python.exe backend\scripts\quick_check.py
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:SECRET_KEY="frontend-demo-secret"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Скрипт проверяет:
-- `/health`;
-- webhook профиля Tilda;
-- аллергенную безопасность поиска;
-- аллергенную безопасность рекомендаций;
-- webhook mock-заказа Tilda;
-- базовую сводку API-метрик.
+Сайт:
 
-Если backend запущен не на стандартном порту:
+```text
+http://127.0.0.1:8000/site/
+```
+
+API docs:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## Обновление demo-данных
+
+```powershell
+$env:DATABASE_URL="sqlite:///D:/Diplom_work/database/frontend_demo.db"
+$env:SECRET_KEY="frontend-demo-secret"
+$env:PYTHONPATH="D:/Diplom_work/backend"
+.\.venv\Scripts\python.exe backend\scripts\seed_data.py
+```
+
+## Быстрая проверка API
 
 ```powershell
 .\.venv\Scripts\python.exe backend\scripts\quick_check.py --base-url http://127.0.0.1:8000
 ```
+
+Скрипт проверяет здоровье backend, профиль, поиск, рекомендации, mock webhook-совместимость и метрики.
 
 ## Структура проекта
 
 ```text
 Diplom_work/
 |-- backend/                 # FastAPI backend
-|   |-- app/                 # application code: models, routers, schemas, services
-|   |-- scripts/             # seed, allergen pipeline, embeddings, knowledge ingest
-|   |-- tests/               # smoke and optional pgvector tests
-|   |-- data/                # local knowledge base JSON
-|   |-- Dockerfile
+|   |-- app/                 # models, routers, schemas, services
+|   |-- scripts/             # seed, checks, pipelines
+|   |-- tests/               # smoke/integration tests
 |   `-- requirements.txt
-|-- chainlit_app/            # AI widget embedded into Tilda through iframe
-|-- frontend/                # static delivery-style customer frontend demo
-|-- database/                # SQLite demo DB + PostgreSQL/pgvector SQL scripts
-|-- docs/                    # Tilda/demo/ER/knowledge docs
-|-- runtime/                 # local runtime logs, ignored by git
-|-- docker-compose.yml       # local PostgreSQL + pgvector
-|-- .env.example             # environment template
-|-- INSTALL.md               # local runbook
+|-- frontend/                # основной пользовательский сайт доставки
+|-- database/                # frontend_demo.db + SQL scripts + README
+|-- docs/                    # demo, ER, knowledge docs
+|-- chainlit_app/            # optional experimental AI assistant
+|-- runtime/                 # local logs, ignored by git
+|-- docker-compose.yml
+|-- INSTALL.md
 |-- PRD.md
 |-- TODO.md
-|-- PLAN.md
 `-- README.md
 ```
 
-Главная навигация держится в этом README, чтобы не плодить лишние файлы в каждой папке.
+## Основные API
 
-## Зачем Docker
-
-Docker в MVP нужен прежде всего для локального `PostgreSQL + pgvector`.
-
-Почему не просто SQLite:
-
-- `pgvector` нужен для настоящего semantic search по embeddings;
-- PostgreSQL ближе к production-сценарию;
-- на Windows проще поднять готовый контейнер `ankane/pgvector`, чем вручную ставить PostgreSQL и расширение vector;
-- база запускается одинаково на любом компьютере через `docker compose up -d`.
-
-Backend и Chainlit можно запускать локально из Python venv, а Docker держит только инфраструктуру базы.
-
-## Что в работе (MVP)
-
-- AI-парсинг аллергенов (14 EU allergens)
-- Генерация и хранение эмбеддингов блюд
-- Семантический поиск с жёсткой фильтрацией по профилю
-- Персональные рекомендации с LLM-объяснениями
-- Интеграция `Tilda Forms/Members` с FastAPI через webhook
-- Встраивание `Chainlit` в Tilda через iframe
+- `GET /health`
+- `POST /api/profile/users`
+- `GET /api/profile/lookup/by-identity`
+- `GET /api/profile/{user_id}`
+- `PUT /api/profile/{user_id}`
+- `GET /api/catalog/restaurants`
+- `GET /api/catalog/restaurants/{restaurant_id}/dishes`
+- `GET /api/search`
+- `GET /api/recommendations`
+- `POST /api/orders`
+- `GET /api/orders?user_id=...`
+- `DELETE /api/orders?user_id=...`
 
 ## Документация
 
 - [PRD](./PRD.md)
 - [TODO](./TODO.md)
-- [PLAN](./PLAN.md)
 - [INSTALL](./INSTALL.md)
-- [Tilda Integration](./docs/TILDA_INTEGRATION.md)
 - [Demo Scenario](./docs/DEMO_SCENARIO.md)
 - [ER Diagram](./docs/ER_DIAGRAM.md)
 - [Knowledge Base](./docs/KNOWLEDGE_BASE.md)
+- [Database README](./database/README.md)
 
 ---
 
-Статус: In active development  
-Последнее обновление: 2026-03-06
+Статус: active development  
+Последнее обновление: 2026-05-16

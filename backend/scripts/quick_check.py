@@ -85,7 +85,7 @@ def run(base_url: str) -> None:
     profile = post_json(base_url, "/api/webhooks/tilda/profile", DEFAULT_PROFILE)
     user_id = profile["user_id"]
     excluded = set(profile.get("allergen_codes", []))
-    print(f"[ok] Tilda profile webhook: user_id={user_id}, excluded={sorted(excluded)}")
+    print(f"[ok] Legacy profile webhook: user_id={user_id}, excluded={sorted(excluded)}")
 
     search = get_json(base_url, "/api/search", {"user_id": user_id, "q": "soup", "limit": 12})
     assert_safe_items(search.get("items", []), excluded, "search")
@@ -110,7 +110,7 @@ def run(base_url: str) -> None:
     )
     if order.get("event_name") != "mock_order_created":
         raise CheckError(f"Unexpected order webhook response: {order}")
-    print(f"[ok] Tilda order webhook: event_id={order.get('event_id')}")
+    print(f"[ok] Legacy order webhook: event_id={order.get('event_id')}")
 
     metrics = get_json(base_url, "/api/events/metrics/summary")
     print(

@@ -26,7 +26,7 @@ The page can:
 - save allergen and diet profile data;
 - call `/api/search` and `/api/recommendations`;
 - display safety warnings and suggestions;
-- create a mock order through `/api/webhooks/tilda/order`;
+- create a demo order through `/api/orders`;
 - show search history.
 
 The notification email is currently stored only as profile metadata. Real notification delivery is a future integration task.

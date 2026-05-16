@@ -58,6 +58,10 @@ def _search_dishes_by_vector(
     limit: int = 10,
     query_embedding: Optional[List[float]] = None,
 ) -> List[Dish]:
+    bind = db.get_bind()
+    if bind and bind.dialect.name == "sqlite":
+        return []
+
     if query_embedding is None:
         try:
             query_embedding = get_text_embedding(query_text.strip())

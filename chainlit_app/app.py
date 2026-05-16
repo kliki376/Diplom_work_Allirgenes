@@ -100,7 +100,7 @@ async def on_chat_start() -> None:
     await cl.Message(
         content=(
             "Enter a backend `user_id`, for example `1` or `/user 1`.\n"
-            "If you only know the Tilda Members email, use `/email demo@example.com`.\n\n"
+            "If you only know the user email, use `/email demo@example.com`.\n\n"
             "Then ask for dishes, for example: `light soup without peanuts`."
         )
     ).send()

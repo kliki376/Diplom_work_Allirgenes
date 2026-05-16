@@ -19,7 +19,7 @@ def _validate_tilda_secret(x_tilda_secret: str | None) -> None:
     if not expected:
         return
     if x_tilda_secret != expected:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Tilda webhook secret")
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid legacy webhook secret")
 
 
 def _split_codes(value: Any) -> list[str]:

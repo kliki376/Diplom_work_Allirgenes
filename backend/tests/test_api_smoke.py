@@ -138,7 +138,7 @@ def test_tilda_profile_webhook_contract():
             json={
                 "email": "tilda@example.com",
                 "external_id": "tilda-1",
-                "full_name": "Tilda User",
+                "full_name": "Demo User",
                 "allergen_codes": ["milk"],
                 "dietary_preference_codes": [],
                 "notes": "Webhook profile",
